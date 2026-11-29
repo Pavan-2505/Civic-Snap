@@ -169,6 +169,19 @@ body{display:block}
   .choice b{font-size:1.45rem}
 }
 
+
+/* Touch-screen layout: also applies when Chrome requests the desktop site */
+@media (hover:none) and (pointer:coarse){
+ html,body{width:100%;max-width:100%;overflow-x:hidden}
+ .hero{min-height:100svh;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:28px;width:100%;padding:34px 22px 48px}
+ .hero>div{width:100%;min-width:0}
+ .hero .big{font-size:clamp(3rem,9vw,4.4rem);white-space:normal;line-height:.9;overflow-wrap:anywhere}
+ .hero p.lead{max-width:36ch;font-size:1rem}
+ .choices{width:100%;max-width:none}
+ .choice{width:100%;min-height:76px;padding:18px}
+ .brand-logo{height:64px;max-width:75vw}
+}
+
 </style>
 <script>
 (function(){
