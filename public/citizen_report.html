@@ -171,48 +171,6 @@ body{display:block}
 .ai-form button:disabled{opacity:.5;cursor:not-allowed}
 
 @media(max-width:600px){.brand-logo{height:78px;max-width:min(390px,72vw)}}
-
-@media(max-width:600px){
-  .topnav{padding:9px 12px;gap:8px;align-items:center}
-  .topnav .brand-logo{height:54px;max-width:170px}
-  .topnav nav{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-  .topnav nav a.nl{font-size:10px;text-align:center;padding:10px 6px;background:rgba(255,255,255,.035);letter-spacing:.06em}
-  .topnav nav a.nl:last-child{grid-column:1/-1}
-  .wrap{padding:22px 12px 90px}
-  .head{align-items:stretch;gap:14px;margin-bottom:16px}
-  .head h1{font-size:2.1rem}
-  .mini-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
-  .ms{min-width:0;padding:10px 8px}
-  .ms small{font-size:8px;letter-spacing:.08em}
-  .ms b{font-size:1.4rem}
-  .mapframe{padding:4px}
-  #map{height:48svh;min-height:280px;max-height:430px}
-  .legend{gap:7px;margin-top:12px}
-  .lg{font-size:9px;padding:7px 9px;letter-spacing:.04em}
-  .ai-fab{right:14px;bottom:18px;padding:11px 14px;font-size:.82rem}
-  .ai-drawer{right:10px;bottom:72px;width:calc(100vw - 20px);max-height:70svh}
-}
-
-
-/* Touch-screen layout: also applies when Chrome requests the desktop site */
-@media (hover:none) and (pointer:coarse){
- html,body{width:100%;max-width:100%;overflow-x:hidden}
- .topnav{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:12px 16px}
- .topnav .brand-logo{height:58px;max-width:190px}
- .topnav nav{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
- .topnav nav a.nl,.topnav nav .btn{display:flex;align-items:center;justify-content:center;min-width:0;min-height:42px;padding:10px 8px;font-size:12px;text-align:center;white-space:normal}
- .topnav nav .logout{grid-column:1/-1}
- .wrap{width:100%;max-width:none;padding:22px 14px 36px}
- .head{display:flex;flex-direction:column;align-items:stretch;gap:14px;margin-bottom:16px}
- .head h1{font-size:clamp(2rem,7vw,2.8rem)}
- .mini-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
- .ms{min-width:0;padding:12px 9px}
- #map{height:44svh;min-height:260px;max-height:460px;width:100%}
- .mapframe{width:100%;max-width:100%;padding:4px}
- .legend{display:flex;flex-wrap:wrap;gap:8px}
- .lg{min-height:38px;padding:8px 10px;font-size:11px}
-}
-
 </style>
 <script>
 (function(){
