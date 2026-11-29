@@ -182,6 +182,18 @@ body{display:block}
  .brand-logo{height:64px;max-width:75vw}
 }
 
+@media (hover:none) and (pointer:coarse){
+html,body{width:100%;max-width:100%;overflow-x:hidden}
+.page.hero{width:100%;min-height:calc(100svh - 20px);max-width:760px;margin:0 auto;padding:44px 22px 64px;display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:30px}
+.hero>div{width:100%;min-width:0}
+.hero .brand-logo{height:76px;max-width:min(260px,72vw)}
+.hero .big{font-size:clamp(3.7rem,12vw,5.2rem);line-height:.82;margin:20px 0 16px;letter-spacing:-.035em}
+.hero p.lead{max-width:38ch;font-size:1rem;line-height:1.65}
+.choices{width:100%;max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.choice{width:100%;min-height:78px;padding:16px 18px;display:flex;align-items:center;gap:14px}
+.choice b{font-size:1.25rem}.choice small{font-size:.82rem}
+}
+
 </style>
 <script>
 (function(){
