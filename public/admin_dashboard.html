@@ -222,6 +222,25 @@ a.bar-row:hover span{color:#fff}
 .grid2>*{min-width:0}
 
 @media(max-width:600px){.brand-logo{height:78px;max-width:min(390px,72vw)}}
+
+@media(max-width:600px){
+  .shell{display:block}
+  .sidebar{width:260px;max-width:85vw;z-index:60;padding:18px 16px}
+  .sidebar .brand-logo{height:58px;max-width:190px}
+  .main{width:100%;min-width:0;padding:16px 12px 70px}
+  .topbar{align-items:flex-start;gap:10px}
+  .topbar h1{font-size:2.1rem}
+  .top-actions{flex-shrink:0}
+  .menu-btn{min-height:42px;padding:8px 12px}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .tile{min-width:0;padding:13px 11px}
+  .grid2,.grid3,.grid2.even{grid-template-columns:1fr;gap:12px}
+  .panel{min-width:0;padding:15px}
+  .chart{max-width:100%;overflow:hidden}
+  .bar-row{grid-template-columns:90px minmax(0,1fr) 24px;gap:7px}
+  .panel-title{font-size:10px}
+}
+
 </style>
 <script>
 (function(){
