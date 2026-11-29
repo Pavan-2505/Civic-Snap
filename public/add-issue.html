@@ -180,6 +180,27 @@ footer{text-align:center;padding:24px;color:var(--dim);font-family:var(--mono);f
   footer{font-size:9px;padding:18px 8px}
 }
 
+
+/* Touch-screen layout: also applies when Chrome requests the desktop site */
+@media (hover:none) and (pointer:coarse){
+ html,body{width:100%;max-width:100%;overflow-x:hidden}
+ .topbar2{width:100%;padding:10px 14px;min-height:64px;gap:10px}
+ .topbar2 .brand-logo{height:56px;max-width:180px}
+ .back-btn{font-size:11px;padding:10px 11px;white-space:nowrap}
+ .shell2{width:100%;max-width:none;margin:0;padding:24px 14px 34px}
+ .shell2 h2{font-size:clamp(2rem,8vw,2.8rem)}
+ .report-card{width:100%;padding:18px 14px 22px}
+ .categories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .category{min-width:0;min-height:44px;padding:11px 7px;font-size:13px;line-height:1.25;text-align:center;white-space:normal}
+ .category:last-child{grid-column:1/-1}
+ #pickMap{height:240px;min-height:240px;width:100%}
+ input[type=text],input[type=file],textarea,select{width:100%;max-width:100%;font-size:16px}
+ .severity{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ .sev{min-width:0}
+ button[type=submit]{width:100%;min-height:50px}
+ footer{padding:20px 10px;font-size:10px}
+}
+
 </style>
 <script>
 (function(){
