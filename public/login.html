@@ -157,6 +157,18 @@ body{display:block}
 
 
 @media(max-width:600px){.brand-logo{height:78px;max-width:min(390px,72vw)}}
+
+@media(max-width:600px){
+  body{padding:0}
+  .hero{min-height:calc(100svh - 24px);grid-template-columns:1fr;align-content:center;gap:28px;padding:30px 22px 48px}
+  .hero .big{font-size:clamp(3.1rem,15vw,4.8rem);white-space:normal;line-height:.9;margin:12px 0 16px}
+  .hero p.lead{font-size:.96rem;max-width:34ch}
+  .hero .brand-logo{height:66px;max-width:76vw}
+  .choices{max-width:none;gap:12px}
+  .choice{padding:17px 18px;gap:14px}
+  .choice b{font-size:1.45rem}
+}
+
 </style>
 <script>
 (function(){
