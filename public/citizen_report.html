@@ -171,6 +171,28 @@ body{display:block}
 .ai-form button:disabled{opacity:.5;cursor:not-allowed}
 
 @media(max-width:600px){.brand-logo{height:78px;max-width:min(390px,72vw)}}
+
+@media(max-width:600px){
+  .topnav{padding:9px 12px;gap:8px;align-items:center}
+  .topnav .brand-logo{height:54px;max-width:170px}
+  .topnav nav{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .topnav nav a.nl{font-size:10px;text-align:center;padding:10px 6px;background:rgba(255,255,255,.035);letter-spacing:.06em}
+  .topnav nav a.nl:last-child{grid-column:1/-1}
+  .wrap{padding:22px 12px 90px}
+  .head{align-items:stretch;gap:14px;margin-bottom:16px}
+  .head h1{font-size:2.1rem}
+  .mini-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+  .ms{min-width:0;padding:10px 8px}
+  .ms small{font-size:8px;letter-spacing:.08em}
+  .ms b{font-size:1.4rem}
+  .mapframe{padding:4px}
+  #map{height:48svh;min-height:280px;max-height:430px}
+  .legend{gap:7px;margin-top:12px}
+  .lg{font-size:9px;padding:7px 9px;letter-spacing:.04em}
+  .ai-fab{right:14px;bottom:18px;padding:11px 14px;font-size:.82rem}
+  .ai-drawer{right:10px;bottom:72px;width:calc(100vw - 20px);max-height:70svh}
+}
+
 </style>
 <script>
 (function(){
