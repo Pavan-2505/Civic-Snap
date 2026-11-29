@@ -132,6 +132,13 @@ textarea{resize:vertical}
 .map-hint{color:var(--muted);font-size:.82rem;margin-top:8px}
 .gps-btn{margin-top:10px;padding:9px 14px;background:rgba(255,255,255,.06);color:var(--ink);border:1px solid var(--line2);border-radius:10px;font-weight:600;font-size:.88rem;cursor:pointer;transition:background .2s}
 .gps-btn:hover{background:rgba(255,255,255,.13)}
+.location-search{position:relative;z-index:5}
+.location-suggestions{position:absolute;top:calc(100% + 6px);left:0;right:0;max-height:260px;overflow-y:auto;background:#101d2d;border:1px solid var(--line2);border-radius:10px;box-shadow:0 14px 32px rgba(0,0,0,.38);z-index:1000}
+.location-suggestion{display:block;width:100%;padding:11px 14px;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);color:var(--ink);cursor:pointer;font-size:.9rem;line-height:1.4}
+.location-suggestion:last-child{border-bottom:0}
+.location-suggestion:hover,.location-suggestion:focus{background:rgba(45,212,191,.12);outline:none}
+.location-suggestion small{display:block;color:var(--muted);font-size:.75rem;margin-top:3px}
+.location-search-status{padding:11px 14px;color:var(--muted);font-size:.82rem}
 .severity{display:flex;gap:10px;flex-wrap:wrap}
 .sev{position:relative;margin:0;flex:1;min-width:96px;cursor:pointer;font-family:var(--body);text-transform:none;letter-spacing:0;font-size:.95rem;color:var(--ink)}
 .sev input{position:absolute;opacity:0;inset:0;cursor:pointer}
@@ -219,7 +226,10 @@ footer{text-align:center;padding:24px;color:var(--dim);font-family:var(--mono);f
 
       <div class="step">03 · Location</div>
       <label class="fl" for="location">Location</label>
-      <input type="text" id="location" placeholder="Enter street name or landmark">
+      <div class="location-search">
+        <input type="text" id="location" placeholder="Enter street name or landmark" autocomplete="off" aria-autocomplete="list" aria-controls="locationSuggestions" aria-expanded="false">
+        <div id="locationSuggestions" class="location-suggestions" role="listbox" hidden></div>
+      </div>
 
       <label class="fl">Pin the exact spot</label>
       <div id="pickMap"></div>
@@ -404,25 +414,154 @@ footer{text-align:center;padding:24px;color:var(--dim);font-family:var(--mono);f
     }).addTo(pickMap);
 
     let pinMarker = null;
-    let addressTypedByUser = false;
+    let addressLookupVersion = 0;
+    const suggestionBox = document.getElementById("locationSuggestions");
+    let searchTimer = null;
+    let searchController = null;
+    let activeSuggestions = [];
+
+    function closeSuggestions() {
+      suggestionBox.hidden = true;
+      suggestionBox.replaceChildren();
+      locationInput.setAttribute("aria-expanded", "false");
+      activeSuggestions = [];
+    }
+
+    function showSuggestionStatus(message) {
+      suggestionBox.replaceChildren();
+      const status = document.createElement("div");
+      status.className = "location-search-status";
+      status.textContent = message;
+      suggestionBox.appendChild(status);
+      suggestionBox.hidden = false;
+      locationInput.setAttribute("aria-expanded", "true");
+    }
+
+    function formatPlace(place) {
+      const p = place.properties || {};
+      return [p.name, p.street, p.housenumber, p.locality || p.city || p.district, p.state, p.postcode]
+        .filter(Boolean)
+        .filter(function (value, index, array) { return array.indexOf(value) === index; })
+        .join(", ");
+    }
+
+    function renderSuggestions(features) {
+      activeSuggestions = features || [];
+      suggestionBox.replaceChildren();
+
+      if (!activeSuggestions.length) {
+        showSuggestionStatus("No matching places found. Try another search.");
+        return;
+      }
+
+      activeSuggestions.forEach(function (place, index) {
+        const p = place.properties || {};
+        const fullAddress = formatPlace(place);
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "location-suggestion";
+        button.setAttribute("role", "option");
+
+        const title = document.createElement("span");
+        title.textContent = p.name || fullAddress || "Unnamed place";
+        const detail = document.createElement("small");
+        detail.textContent = fullAddress || [p.city, p.state, p.country].filter(Boolean).join(", ");
+        button.append(title, detail);
+
+        button.addEventListener("click", function () {
+          const coordinates = place.geometry && place.geometry.coordinates;
+          if (!coordinates || !Number.isFinite(coordinates[0]) || !Number.isFinite(coordinates[1])) return;
+          const address = fullAddress || detail.textContent || title.textContent;
+          locationInput.value = address;
+          closeSuggestions();
+          setPin(coordinates[1], coordinates[0], true);
+          mapHint.textContent = "Location selected. Adjust the pin if the exact spot is nearby.";
+        });
+
+        suggestionBox.appendChild(button);
+      });
+
+      suggestionBox.hidden = false;
+      locationInput.setAttribute("aria-expanded", "true");
+    }
+
+    async function searchPlaces(query) {
+      if (searchController) searchController.abort();
+      searchController = new AbortController();
+      showSuggestionStatus("Searching nearby places...");
+
+      try {
+        const params = new URLSearchParams({ q: query, limit: "6", lat: "12.9716", lon: "77.5946" });
+        const response = await fetch("https://photon.komoot.io/api/?" + params.toString(), {
+          signal: searchController.signal
+        });
+        if (!response.ok) throw new Error("Location search failed");
+        const data = await response.json();
+        if (locationInput.value.trim() === query) renderSuggestions(data.features || []);
+      } catch (error) {
+        if (error.name !== "AbortError") showSuggestionStatus("Location search is unavailable. You can still enter the address manually.");
+      }
+    }
 
     locationInput.addEventListener("input", function () {
-      addressTypedByUser = locationInput.value.trim() !== "";
+      addressLookupVersion++;
+      clearTimeout(searchTimer);
+      if (searchController) searchController.abort();
+
+      const query = locationInput.value.trim();
+      if (query.length < 3) {
+        closeSuggestions();
+        return;
+      }
+
+      searchTimer = setTimeout(function () { searchPlaces(query); }, 400);
+    });
+
+    locationInput.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") closeSuggestions();
+      if (event.key === "Enter" && !suggestionBox.hidden) {
+        const first = suggestionBox.querySelector(".location-suggestion");
+        if (first) {
+          event.preventDefault();
+          first.click();
+        }
+      }
+    });
+
+    document.addEventListener("click", function (event) {
+      if (!event.target.closest(".location-search")) closeSuggestions();
     });
 
     function fillAddress(lat, lng) {
-      if (addressTypedByUser) return;
-      fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=" + lat + "&lon=" + lng)
-        .then(function (r) { return r.json(); })
+      const lookupVersion = ++addressLookupVersion;
+      const requestedLat = Number(lat);
+      const requestedLng = Number(lng);
+
+      fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=" + requestedLat + "&lon=" + requestedLng)
+        .then(function (r) {
+          if (!r.ok) throw new Error("Address lookup failed");
+          return r.json();
+        })
         .then(function (data) {
-          if (data && data.display_name && !addressTypedByUser) {
+          const currentPin = pin;
+          if (
+            lookupVersion === addressLookupVersion &&
+            currentPin &&
+            Math.abs(currentPin.lat - requestedLat) < 0.000001 &&
+            Math.abs(currentPin.lng - requestedLng) < 0.000001 &&
+            data && data.display_name
+          ) {
             locationInput.value = data.display_name.split(",").slice(0, 3).join(",").trim();
           }
         })
-        .catch(function () {});
+        .catch(function () {
+          if (lookupVersion === addressLookupVersion) {
+            mapHint.textContent = "Pin updated, but the address could not be refreshed. You can edit it manually.";
+          }
+        });
     }
 
-    function setPin(lat, lng) {
+    function setPin(lat, lng, skipAddressLookup) {
       pin = { lat: lat, lng: lng };
 
       if (pinMarker) {
@@ -438,7 +577,7 @@ footer{text-align:center;padding:24px;color:var(--dim);font-family:var(--mono);f
 
       pickMap.setView([lat, lng], Math.max(pickMap.getZoom(), 16));
       mapHint.textContent = "Pin placed. Drag it if you need to adjust the spot.";
-      fillAddress(lat, lng);
+      if (!skipAddressLookup) fillAddress(lat, lng);
     }
 
     pickMap.on("click", function (e) { setPin(e.latlng.lat, e.latlng.lng); });
