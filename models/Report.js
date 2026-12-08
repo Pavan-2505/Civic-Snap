@@ -23,9 +23,18 @@ const reportSchema = new mongoose.Schema({
     address: { type: String, required: true }, // typed street/area
     lat: { type: Number, default: null },      // pin on the map (used by the Community Map)
     lng: { type: Number, default: null },
+    // where the pin came from: "camera" = photo taken live in the app with GPS, "photo" = read from an
+    // uploaded photo's GPS tag, "gps" = device GPS, "map" = placed by hand
+    source: { type: String, enum: ["camera", "photo", "gps", "map"], default: "map" },
   },
   photo: { type: String, required: true },     // "before" photo as a base64 data URL
-  afterPhoto: { type: String, default: null }, // added by admin once resolved
+  afterPhoto: { type: String, default: null }, // added by admin once resolved (must carry a GPS location)
+  afterLocation: {                             // GPS location read from the "after" photo itself
+    lat: { type: Number, default: null },
+    lng: { type: Number, default: null },
+  },
+  resolvedAt: { type: Date, default: null },   // when the admin marked it Resolved
+  resolvedBy: { type: String, default: "" },   // which admin did it
   status: { type: String, enum: STATUSES, default: "Reported" },
   severity: { type: String, enum: SEVERITIES, default: "Medium" },
   reportedBy: { type: String, required: true }, // citizen's username

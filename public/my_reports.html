@@ -176,7 +176,9 @@ body{display:block}
 .note{background:rgba(45,212,191,.07);border-left:2px solid var(--teal);padding:8px 12px;margin-top:12px;font-size:.84rem;color:#d6e4ee;border-radius:0 8px 8px 0}
 .after{margin-top:12px}
 .after p{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--s-done)!important}
-.after img{width:100%;max-height:150px;object-fit:cover;border-radius:8px;margin-top:6px}
+.after img{width:100%;max-height:190px;object-fit:cover;border-radius:8px;margin-top:6px}
+.after .geo{margin-top:6px;font-size:.78rem;line-height:1.4;color:var(--muted)}
+.after .geo a{color:var(--blue);font-weight:600}
 .empty{text-align:center;padding:60px 20px;color:var(--muted);border:1px dashed var(--line2);border-radius:12px;background:var(--panel)}
 .empty h3{font-family:var(--display);text-transform:uppercase;font-size:1.6rem;color:var(--ink);margin-bottom:6px}
 .empty .btn{margin-top:16px}
@@ -232,6 +234,7 @@ body{display:block}
 })();
 
 </script>
+<script src="exif-gps.js"></script>
   <link rel="icon" type="image/png" href="/civicsnap-mark.png">
 </head>
 <body>
@@ -284,6 +287,23 @@ body{display:block}
     var allReports = [];
     var activeFilter = "";
 
+    function fmtDist(m) { return m < 1000 ? Math.max(1, Math.round(m)) + " m" : (m / 1000).toFixed(1) + " km"; }
+
+    // The photo the admin took (with the app camera) when the issue was fixed
+    function afterHtml(r) {
+        var g = r.afterLocation && r.afterLocation.lat != null && r.afterLocation.lng != null ? r.afterLocation : null;
+        var geo = "";
+        if (g) {
+            var loc = r.location || {};
+            geo = "&#128205; GPS-stamped photo, taken at " + g.lat.toFixed(5) + ", " + g.lng.toFixed(5);
+            if (loc.lat != null && loc.lng != null) geo += " (" + fmtDist(ExifGps.distanceMeters(loc.lat, loc.lng, g.lat, g.lng)) + " from your report)";
+            geo = '<div class="geo">' + geo + ' &middot; <a href="https://www.google.com/maps?q=' + g.lat + "," + g.lng + '" target="_blank" rel="noopener">Open location</a></div>';
+        }
+        var when = r.resolvedAt ? " on " + new Date(r.resolvedAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : "";
+        var head = r.status === "Resolved" ? "Resolved" + when + " &middot; photo of the fix" : "After photo";
+        return '<div class="after"><p><b>' + head + '</b></p><img src="' + esc(r.afterPhoto) + '" alt="Photo of the fixed issue">' + geo + "</div>";
+    }
+
     function cardHtml(r, n) {
         var date = r.createdAt ? new Date(r.createdAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : "";
         var address = (r.location && r.location.address) || "";
@@ -298,9 +318,11 @@ body{display:block}
             "<h3>" + esc(r.title) + "</h3>" +
             "<p><b>" + esc(r.category) + "</b> &middot; " + esc(date) + (r.severity ? " &middot; " + esc(r.severity) : "") + "</p>" +
             "<p>" + esc(address) + "</p>" +
+            (r.location && r.location.source === "camera" ? "<p>&#128247; Photo taken in the app with GPS</p>" : "") +
+            (r.location && r.location.source === "photo" ? "<p>&#128205; Pin placed from the photo's GPS tag</p>" : "") +
             '<div class="track">' + track + '</div><div class="tracklbl">' + esc(r.status) + "</div>" +
             (r.adminNote ? '<div class="note"><b>Note from admin:</b> ' + esc(r.adminNote) + "</div>" : "") +
-            (r.afterPhoto ? '<div class="after"><p><b>After (resolved)</b></p><img src="' + esc(r.afterPhoto) + '" alt="After photo"></div>' : "") +
+            (r.afterPhoto ? afterHtml(r) : "") +
             "</div></div>";
     }
 

@@ -9,6 +9,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Space+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="exif-gps.js"></script>
+<script src="geocam.js"></script>
 <style>
 :root{--topo:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 1000' preserveAspectRatio='xMidYMid slice'%3E%3Cg fill='none' stroke='%232dd4bf' stroke-width='1.2'%3E%3Cpath d='M377 295Q376 300 374 303Q373 307 370 310Q368 314 364 316Q361 319 358 321Q354 323 351 326Q348 328 344 331Q340 334 335 336Q330 338 324 338Q318 338 313 336Q308 334 304 331Q300 328 296 325Q292 322 288 319Q284 316 282 312Q279 308 279 304Q279 300 281 295Q283 291 286 288Q289 284 292 282Q295 279 299 276Q303 274 307 272Q312 271 316 270Q321 270 325 269Q330 268 334 267Q339 266 345 265Q352 264 358 265Q364 266 369 269Q374 272 376 277Q378 281 378 286Q378 291 377 295Z'/%3E%3Cpath d='M422 291Q420 300 417 307Q413 314 408 321Q404 327 397 332Q391 337 384 341Q377 346 371 351Q365 356 357 361Q349 367 339 370Q330 374 319 374Q308 374 298 370Q288 366 280 360Q272 355 264 350Q257 344 249 338Q242 332 237 324Q232 317 232 308Q231 300 235 292Q239 284 245 277Q251 270 257 265Q263 259 270 254Q278 249 286 247Q295 244 303 242Q312 241 321 240Q330 239 339 237Q349 235 361 233Q372 231 385 233Q397 234 407 240Q416 246 420 255Q424 264 424 274Q424 283 422 291Z'/%3E%3Cpath d='M467 287Q464 300 459 310Q454 321 447 331Q439 340 430 348Q420 355 410 362Q401 368 391 376Q382 383 370 391Q359 399 344 405Q330 410 313 410Q297 409 282 404Q268 398 256 390Q244 382 233 374Q221 366 210 357Q199 348 192 336Q184 325 184 312Q184 300 189 288Q195 276 204 266Q212 256 222 248Q231 239 242 232Q252 225 265 221Q278 217 291 215Q304 213 317 211Q330 210 344 206Q358 203 376 200Q393 198 412 200Q430 202 444 212Q458 221 464 234Q470 247 470 261Q470 275 467 287Z'/%3E%3Cpath d='M511 283Q507 300 501 314Q495 329 485 341Q475 354 463 363Q450 373 437 382Q424 391 411 400Q399 410 384 421Q369 432 349 439Q330 446 308 446Q286 445 267 438Q248 430 232 419Q216 409 201 398Q186 388 171 376Q157 364 147 348Q137 333 136 316Q136 300 144 284Q151 268 163 255Q174 242 186 231Q199 219 213 210Q227 201 244 195Q261 189 278 187Q295 185 312 183Q329 180 348 176Q367 172 391 168Q414 165 439 168Q463 171 481 183Q500 195 508 213Q516 230 516 249Q515 267 511 283Z'/%3E%3Cpath d='M556 279Q551 300 543 318Q536 336 523 351Q511 367 495 379Q480 392 463 402Q447 413 432 425Q416 438 397 451Q378 464 354 474Q330 483 303 482Q276 481 252 472Q228 462 208 449Q188 436 169 423Q150 409 132 394Q114 379 102 361Q89 342 89 321Q88 300 98 280Q107 261 121 244Q136 228 151 214Q166 199 184 188Q202 176 223 169Q244 162 265 159Q287 157 308 154Q329 151 353 146Q377 140 406 136Q435 131 465 135Q496 139 519 154Q542 169 552 191Q562 213 561 236Q561 259 556 279Z'/%3E%3Cpath d='M601 275Q595 300 586 321Q576 343 562 362Q547 380 528 395Q509 410 490 423Q471 436 452 450Q433 465 411 481Q388 497 359 508Q330 519 297 518Q265 517 236 506Q208 494 184 479Q160 463 138 447Q115 431 93 413Q71 395 57 373Q42 350 41 325Q40 300 52 276Q63 253 80 233Q97 213 116 197Q134 180 155 166Q177 152 202 144Q227 135 253 132Q279 128 304 125Q329 122 358 115Q386 109 421 103Q456 98 492 103Q529 107 556 125Q584 143 596 170Q608 196 607 224Q607 251 601 275Z'/%3E%3Cpath d='M646 271Q639 300 628 325Q617 350 600 372Q583 393 561 411Q539 428 516 443Q494 458 472 475Q450 492 424 511Q398 530 364 542Q330 555 292 554Q254 553 221 540Q187 526 160 508Q132 490 106 471Q80 453 54 432Q29 411 12 385Q-4 358 -5 329Q-6 300 6 272Q20 245 39 222Q59 199 80 180Q102 160 127 144Q151 128 180 118Q210 108 240 104Q270 100 300 96Q329 92 363 85Q396 77 436 71Q476 65 519 70Q562 75 594 97Q626 118 640 149Q654 179 653 211Q653 243 646 271Z'/%3E%3Cpath d='M691 267Q683 300 670 328Q658 357 639 382Q619 407 594 426Q569 446 543 463Q517 480 492 500Q467 519 437 541Q407 562 368 577Q330 591 287 590Q244 589 205 574Q167 559 136 538Q104 517 74 496Q44 474 15 451Q-13 427 -32 397Q-52 367 -53 333Q-54 300 -39 268Q-23 237 -1 211Q21 185 45 163Q69 140 98 122Q126 103 159 92Q193 81 227 76Q262 72 296 67Q329 63 367 54Q405 46 451 39Q497 32 546 38Q595 44 631 68Q668 92 684 127Q700 162 699 199Q698 235 691 267Z'/%3E%3Cpath d='M735 263Q727 300 713 332Q699 364 677 392Q655 420 627 442Q598 464 569 484Q540 503 512 525Q484 547 451 571Q417 595 373 611Q330 628 281 626Q233 625 190 608Q147 591 112 567Q76 544 43 520Q9 496 -23 469Q-56 443 -77 409Q-99 375 -101 337Q-102 300 -84 265Q-67 230 -42 200Q-17 171 10 146Q37 120 69 100Q101 79 138 66Q176 54 215 49Q254 43 292 38Q329 33 372 24Q414 14 466 6Q518 -1 573 5Q628 12 669 39Q710 66 728 106Q746 145 745 186Q744 227 735 263Z'/%3E%3Cpath d='M1299 695Q1296 700 1293 703Q1290 707 1287 710Q1285 713 1283 716Q1281 719 1278 722Q1275 725 1272 727Q1268 729 1264 731Q1259 733 1254 734Q1250 736 1244 737Q1238 738 1232 737Q1227 736 1222 733Q1217 731 1214 727Q1211 723 1209 719Q1207 715 1205 711Q1203 708 1202 704Q1200 700 1201 695Q1201 691 1204 687Q1207 684 1211 681Q1216 679 1220 677Q1224 675 1228 673Q1232 671 1236 670Q1240 668 1245 667Q1250 666 1255 666Q1260 665 1265 666Q1270 666 1276 667Q1282 668 1288 670Q1293 673 1297 677Q1301 681 1301 685Q1301 690 1299 695Z'/%3E%3Cpath d='M1346 691Q1341 700 1334 706Q1328 713 1323 719Q1319 725 1315 731Q1311 737 1305 743Q1300 748 1293 753Q1286 757 1277 761Q1269 764 1259 767Q1250 770 1239 772Q1228 773 1216 772Q1205 770 1196 765Q1187 760 1181 752Q1175 745 1171 737Q1167 730 1164 723Q1160 715 1157 707Q1154 700 1155 691Q1156 683 1161 676Q1167 669 1175 664Q1184 659 1192 656Q1200 652 1208 648Q1215 645 1223 641Q1231 638 1240 636Q1250 634 1259 634Q1269 633 1280 634Q1290 635 1301 637Q1313 639 1324 643Q1335 647 1342 655Q1349 663 1350 672Q1350 682 1346 691Z'/%3E%3Cpath d='M1392 686Q1385 700 1376 710Q1366 720 1359 729Q1352 737 1346 746Q1340 755 1332 764Q1325 772 1314 779Q1303 785 1291 791Q1278 796 1264 800Q1250 805 1233 807Q1217 809 1200 807Q1183 805 1170 797Q1156 789 1148 778Q1139 767 1133 756Q1128 745 1122 734Q1116 723 1112 711Q1108 700 1109 687Q1110 675 1118 665Q1127 654 1139 647Q1152 640 1164 634Q1176 629 1187 623Q1199 618 1210 613Q1222 608 1236 605Q1250 602 1264 601Q1279 601 1294 602Q1310 603 1326 606Q1343 609 1360 615Q1376 622 1387 633Q1397 645 1398 659Q1399 673 1392 686Z'/%3E%3Cpath d='M1439 682Q1429 700 1417 713Q1405 727 1395 738Q1386 750 1378 762Q1370 773 1359 784Q1349 796 1335 804Q1321 813 1304 820Q1287 827 1268 833Q1250 839 1228 842Q1206 845 1184 842Q1162 839 1144 829Q1126 819 1115 804Q1103 789 1095 774Q1088 759 1080 745Q1073 731 1067 715Q1061 700 1063 683Q1064 667 1076 653Q1087 639 1103 630Q1120 620 1136 613Q1152 606 1167 599Q1182 592 1198 585Q1213 578 1231 574Q1250 570 1269 569Q1288 569 1309 570Q1329 572 1352 576Q1374 579 1396 588Q1417 596 1432 612Q1446 627 1447 646Q1448 665 1439 682Z'/%3E%3Cpath d='M1485 678Q1473 700 1458 716Q1443 733 1431 748Q1419 762 1409 777Q1399 791 1387 805Q1374 819 1356 830Q1338 841 1318 850Q1297 859 1273 866Q1250 873 1223 877Q1196 881 1168 878Q1140 874 1118 861Q1096 848 1081 830Q1067 811 1058 793Q1048 774 1038 756Q1029 738 1022 719Q1015 700 1017 679Q1019 659 1033 642Q1047 624 1067 612Q1088 600 1108 591Q1128 583 1147 574Q1165 565 1185 557Q1205 548 1227 543Q1250 538 1274 537Q1298 537 1323 539Q1349 541 1377 545Q1405 550 1432 560Q1459 571 1477 590Q1494 609 1496 632Q1497 656 1485 678Z'/%3E%3Cpath d='M1532 673Q1518 700 1499 720Q1481 740 1467 757Q1453 775 1441 792Q1429 810 1414 826Q1398 843 1377 856Q1356 870 1331 880Q1306 890 1278 899Q1250 908 1217 912Q1185 917 1152 913Q1119 908 1092 893Q1065 877 1048 855Q1031 833 1020 811Q1008 789 997 767Q985 746 977 723Q968 700 971 675Q973 651 990 630Q1006 609 1031 595Q1056 581 1080 570Q1104 559 1126 549Q1149 538 1172 528Q1196 518 1223 512Q1250 506 1278 505Q1307 504 1338 507Q1369 509 1402 515Q1435 520 1468 533Q1500 546 1521 568Q1543 591 1544 619Q1546 647 1532 673Z'/%3E%3Cpath d='M1579 669Q1562 700 1541 723Q1519 747 1503 767Q1486 787 1472 808Q1459 828 1441 847Q1423 867 1398 882Q1374 898 1344 910Q1315 922 1282 932Q1250 942 1212 948Q1174 953 1136 948Q1097 943 1066 925Q1035 907 1015 881Q995 856 982 830Q968 804 955 779Q942 754 932 727Q922 700 925 671Q928 643 947 619Q966 595 995 578Q1024 561 1052 549Q1080 536 1106 524Q1132 512 1159 500Q1187 488 1218 481Q1250 474 1283 473Q1317 472 1353 475Q1388 478 1427 484Q1466 491 1504 505Q1542 520 1566 547Q1591 573 1593 606Q1595 639 1579 669Z'/%3E%3Cpath d='M1625 665Q1606 700 1582 727Q1557 754 1539 777Q1520 800 1504 823Q1488 846 1468 868Q1447 890 1419 908Q1391 926 1358 939Q1325 953 1287 965Q1250 976 1207 983Q1164 989 1120 983Q1076 977 1040 957Q1004 936 982 907Q959 878 944 848Q928 818 913 790Q898 761 887 730Q875 700 879 667Q882 635 904 607Q926 580 959 561Q992 541 1024 527Q1056 513 1086 499Q1115 485 1147 472Q1178 458 1214 450Q1250 442 1288 441Q1326 440 1367 443Q1408 446 1452 454Q1497 461 1540 478Q1583 495 1611 525Q1639 555 1642 593Q1644 630 1625 665Z'/%3E%3Cpath d='M1672 661Q1651 700 1623 730Q1596 760 1574 786Q1553 812 1536 838Q1518 864 1495 889Q1472 914 1440 934Q1409 954 1371 969Q1334 984 1292 998Q1250 1011 1201 1018Q1153 1025 1103 1018Q1054 1012 1014 989Q974 965 948 933Q923 900 906 866Q889 833 872 801Q855 769 842 734Q829 700 833 663Q836 627 861 596Q886 565 923 543Q960 522 996 506Q1032 490 1066 474Q1099 459 1134 443Q1169 428 1209 419Q1250 410 1293 409Q1336 408 1382 411Q1428 415 1478 423Q1527 431 1576 451Q1624 470 1656 503Q1688 537 1691 579Q1693 622 1672 661Z'/%3E%3C/g%3E%3C/svg%3E")}
 :root{
@@ -139,6 +141,10 @@ textarea{resize:vertical}
 .location-suggestion:hover,.location-suggestion:focus{background:rgba(45,212,191,.12);outline:none}
 .location-suggestion small{display:block;color:var(--muted);font-size:.75rem;margin-top:3px}
 .location-search-status{padding:11px 14px;color:var(--muted);font-size:.82rem}
+.geo-note{margin-top:10px;padding:9px 12px;border-radius:10px;font-size:.85rem;line-height:1.4}
+.geo-note.ok{background:rgba(52,211,153,.13);color:var(--success);border:1px solid rgba(52,211,153,.32)}
+.geo-note.none{background:rgba(255,255,255,.06);color:var(--muted);border:1px solid var(--line2)}
+.geo-note.err{background:rgba(248,113,113,.13);color:var(--danger);border:1px solid rgba(248,113,113,.3)}
 .severity{display:flex;gap:10px;flex-wrap:wrap}
 .sev{position:relative;margin:0;flex:1;min-width:96px;cursor:pointer;font-family:var(--body);text-transform:none;letter-spacing:0;font-size:.95rem;color:var(--ink)}
 .sev input{position:absolute;opacity:0;inset:0;cursor:pointer}
@@ -217,9 +223,13 @@ footer{text-align:center;padding:24px;color:var(--dim);font-family:var(--mono);f
       </div>
 
       <div class="step">02 · Photo &amp; details</div>
-      <label class="fl" for="photo">Upload a Photo</label>
-      <input type="file" id="photo" accept="image/*">
+      <label class="fl">Photo</label>
+      <button type="button" class="gps-btn" id="openCameraBtn">&#128247; Take a photo with GPS</button>
+      <div id="cameraHost"></div>
+      <div class="map-hint" style="margin:12px 0 8px;">or upload an existing photo. If it has a GPS tag, the pin is placed for you.</div>
+      <input type="file" id="photo" accept="image/*" aria-label="Upload a photo">
       <div id="preview" hidden></div>
+      <div id="geoNote" class="geo-note" hidden aria-live="polite"></div>
 
       <label class="fl" for="description">Description</label>
       <textarea id="description" rows="4" maxlength="300" placeholder="Describe the problem..."></textarea>
@@ -272,6 +282,14 @@ footer{text-align:center;padding:24px;color:var(--dim);font-family:var(--mono);f
     let category = "Road & Potholes";
     let photoData = "";
     let pin = null;
+    let pinSource = null; // where the pin came from: "camera", "photo", "gps" or "map"
+    const geoNote = document.getElementById("geoNote");
+
+    function showGeoNote(text, type) {
+      geoNote.textContent = text;
+      geoNote.className = "geo-note " + type;
+      geoNote.hidden = text === "";
+    }
 
     function showMessage(text, type) {
       message.textContent = text;
@@ -354,24 +372,8 @@ footer{text-align:center;padding:24px;color:var(--dim);font-family:var(--mono);f
       }
     }
 
-    photoInput.addEventListener("change", async function () {
-      const file = photoInput.files[0];
-      if (!file) return;
-
-      if (!file.type.startsWith("image/") || file.size > 10485760) {
-        showMessage("Choose an image smaller than 10 MB.", "error");
-        photoInput.value = "";
-        return;
-      }
-
-      try {
-        photoData = await readAndShrink(file);
-      } catch (e) {
-        showMessage("Could not read that photo. Try another one.", "error");
-        photoInput.value = "";
-        return;
-      }
-
+    // Shows the chosen/taken photo (photoData) with the AI and Remove buttons
+    function showPhotoPreview() {
       const image = document.createElement("img");
       image.src = photoData;
       image.alt = "Selected issue photo";
@@ -396,12 +398,76 @@ footer{text-align:center;padding:24px;color:var(--dim);font-family:var(--mono);f
         photoInput.value = "";
         preview.replaceChildren();
         preview.hidden = true;
+        showGeoNote("", "");
+        if (pinSource === "photo" || pinSource === "camera") clearPin();   // that pin came from this photo, so it goes too
       });
 
       actions.append(aiButton, removeButton);
       preview.replaceChildren(image, actions);
       preview.hidden = false;
+    }
+
+    // ---------- In-app camera: live photo + GPS fix at the same moment (see geocam.js) ----------
+    const cam = GeoCam.create({
+      host: document.getElementById("cameraHost"),
+      requireGps: false,
+      onError: function (msg) { showGeoNote(msg, "err"); },
+      onCapture: function (r) {
+        photoData = r.dataUrl;                       // already stamped with the location and geotagged inside the file
+        photoInput.value = "";
+        showPhotoPreview();
+        showMessage("", "");
+        if (r.hasGps) {
+          setPin(r.lat, r.lng, "camera");
+          showGeoNote("Photo taken in the app with GPS (accuracy about " + r.accuracy + " m). The pin was placed where the photo was taken, and the location is also saved inside the photo.", "ok");
+        } else {
+          if (pinSource === "photo" || pinSource === "camera") clearPin();
+          showGeoNote("Photo taken without GPS. Use your current location or tap the map to mark the spot.", "none");
+        }
+      }
+    });
+    document.getElementById("openCameraBtn").addEventListener("click", function () {
+      showGeoNote("", "");
+      cam.open().then(function (opened) {
+        if (opened) document.getElementById("cameraHost").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+    });
+
+    // ---------- Upload an existing photo ----------
+    photoInput.addEventListener("change", async function () {
+      const file = photoInput.files[0];
+      if (!file) return;
+
+      if (!file.type.startsWith("image/") || file.size > 10485760) {
+        showMessage("Choose an image smaller than 10 MB.", "error");
+        photoInput.value = "";
+        return;
+      }
+
+      // 1) read the geotag from the ORIGINAL file BEFORE it gets shrunk (shrinking erases it)
+      const photoGps = await GeoCam.readPhotoGps(file);
+
+      try {
+        photoData = await readAndShrink(file);
+        // keep the location inside the shrunk copy too, so the saved photo stays geotagged
+        if (photoGps) photoData = GeoCam.attachGps(photoData, photoGps.lat, photoGps.lng);
+      } catch (e) {
+        showMessage("Could not read that photo. Try another one.", "error");
+        photoInput.value = "";
+        return;
+      }
+
+      showPhotoPreview();
       showMessage("", "");
+
+      // 2) use the photo's location for the map pin, if it has one
+      if (photoGps) {
+        setPin(photoGps.lat, photoGps.lng, "photo");
+        showGeoNote("Location found in the photo. The pin was placed automatically. Check it and drag it if needed.", "ok");
+      } else {
+        if (pinSource === "photo" || pinSource === "camera") clearPin();   // an earlier photo's location must not stay behind
+        showGeoNote("This photo has no GPS location (phones often remove it, and WhatsApp strips it). Take a photo with the app camera, use your current location, or tap the map.", "none");
+      }
     });
 
     description.addEventListener("input", function () {
@@ -412,14 +478,53 @@ footer{text-align:center;padding:24px;color:var(--dim);font-family:var(--mono);f
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       attribution: "&copy; OpenStreetMap contributors",
       maxZoom: 19,
+      keepBuffer: 4,
+      updateWhenIdle: false,
     }).addTo(pickMap);
 
     let pinMarker = null;
-    let addressLookupVersion = 0;
     const suggestionBox = document.getElementById("locationSuggestions");
     let searchTimer = null;
     let searchController = null;
     let activeSuggestions = [];
+    const placeSearchCache = new Map();
+
+    const LOCAL_BENGALURU_PLACES = [
+      { name: "BTM Layout 1st Stage", detail: "BTM Layout 1st Stage, Bengaluru, Karnataka 560068", lat: 12.9166, lng: 77.6101 },
+      { name: "BTM Layout 2nd Stage", detail: "BTM Layout 2nd Stage, Bengaluru, Karnataka 560076", lat: 12.9128, lng: 77.6092 },
+      { name: "BMS College of Engineering (BMSCE)", detail: "Bull Temple Road, Basavanagudi, Bengaluru, Karnataka 560019", lat: 12.9410, lng: 77.5655 },
+      { name: "Basavanagudi", detail: "Basavanagudi, Bengaluru, Karnataka 560004", lat: 12.9406, lng: 77.5738 },
+      { name: "Jayanagar 4th Block", detail: "Jayanagar 4th Block, Bengaluru, Karnataka 560011", lat: 12.9299, lng: 77.5838 },
+      { name: "JP Nagar", detail: "J. P. Nagar, Bengaluru, Karnataka 560078", lat: 12.9063, lng: 77.5857 },
+      { name: "Koramangala", detail: "Koramangala, Bengaluru, Karnataka 560034", lat: 12.9352, lng: 77.6245 },
+      { name: "Indiranagar", detail: "Indiranagar, Bengaluru, Karnataka 560038", lat: 12.9784, lng: 77.6408 },
+      { name: "HSR Layout", detail: "HSR Layout, Bengaluru, Karnataka 560102", lat: 12.9121, lng: 77.6446 },
+      { name: "Electronic City", detail: "Electronic City, Bengaluru, Karnataka 560100", lat: 12.8456, lng: 77.6603 },
+      { name: "Whitefield", detail: "Whitefield, Bengaluru, Karnataka 560066", lat: 12.9698, lng: 77.7500 },
+      { name: "MG Road", detail: "Mahatma Gandhi Road, Bengaluru, Karnataka 560001", lat: 12.9756, lng: 77.6066 },
+      { name: "Majestic / Kempegowda Bus Station", detail: "Gubbi Thotadappa Road, Bengaluru, Karnataka 560009", lat: 12.9767, lng: 77.5713 },
+      { name: "Banashankari", detail: "Banashankari, Bengaluru, Karnataka 560070", lat: 12.9255, lng: 77.5468 },
+      { name: "Silk Board Junction", detail: "Central Silk Board, BTM Layout, Bengaluru, Karnataka 560068", lat: 12.9177, lng: 77.6238 },
+      { name: "Dairy Circle", detail: "Bannerghatta Road, Dairy Circle, Bengaluru, Karnataka 560029", lat: 12.9395, lng: 77.6012 }
+    ];
+
+    function setLocationFieldValue(val) {
+      locationInput.value = val;
+      locationInput.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+
+    function getLocalMatches(query) {
+      const q = query.toLowerCase();
+      return LOCAL_BENGALURU_PLACES
+        .filter(function (p) { return p.name.toLowerCase().includes(q) || p.detail.toLowerCase().includes(q); })
+        .slice(0, 5)
+        .map(function (p) {
+          return {
+            geometry: { coordinates: [p.lng, p.lat] },
+            properties: { name: p.name, _prebuiltDetail: p.detail }
+          };
+        });
+    }
 
     function closeSuggestions() {
       suggestionBox.hidden = true;
@@ -440,22 +545,23 @@ footer{text-align:center;padding:24px;color:var(--dim);font-family:var(--mono);f
 
     function formatPlace(place) {
       const p = place.properties || {};
+      if (p._prebuiltDetail) return p._prebuiltDetail;
       return [p.name, p.street, p.housenumber, p.locality || p.city || p.district, p.state, p.postcode]
         .filter(Boolean)
         .filter(function (value, index, array) { return array.indexOf(value) === index; })
         .join(", ");
     }
 
-    function renderSuggestions(features) {
+    function renderSuggestions(features, isPartial) {
       activeSuggestions = features || [];
-      suggestionBox.replaceChildren();
+      const frag = document.createDocumentFragment();
 
       if (!activeSuggestions.length) {
-        showSuggestionStatus("No matching places found. Try another search.");
+        if (!isPartial) showSuggestionStatus("No matching places found. Try another search.");
         return;
       }
 
-      activeSuggestions.forEach(function (place, index) {
+      activeSuggestions.forEach(function (place) {
         const p = place.properties || {};
         const fullAddress = formatPlace(place);
         const button = document.createElement("button");
@@ -473,49 +579,152 @@ footer{text-align:center;padding:24px;color:var(--dim);font-family:var(--mono);f
           const coordinates = place.geometry && place.geometry.coordinates;
           if (!coordinates || !Number.isFinite(coordinates[0]) || !Number.isFinite(coordinates[1])) return;
           const address = fullAddress || detail.textContent || title.textContent;
-          locationInput.value = address;
           closeSuggestions();
-          setPin(coordinates[1], coordinates[0], true);
+          locationInput.value = address;
+          setPin(coordinates[1], coordinates[0], "map", { overwriteAddress: false });
           mapHint.textContent = "Location selected. Adjust the pin if the exact spot is nearby.";
         });
 
-        suggestionBox.appendChild(button);
+        frag.appendChild(button);
       });
 
+      if (isPartial) {
+        const hint = document.createElement("div");
+        hint.className = "location-search-status";
+        hint.textContent = "Searching more places...";
+        frag.appendChild(hint);
+      }
+
+      suggestionBox.replaceChildren(frag);
       suggestionBox.hidden = false;
       locationInput.setAttribute("aria-expanded", "true");
     }
 
-    async function searchPlaces(query) {
-      if (searchController) searchController.abort();
-      searchController = new AbortController();
-      showSuggestionStatus("Searching nearby places...");
-
+    async function fetchWithTimeout(url, options, timeoutMs) {
+      const controller = new AbortController();
+      const parentSignal = options && options.signal;
+      if (parentSignal) {
+        if (parentSignal.aborted) controller.abort();
+        else parentSignal.addEventListener("abort", function () { controller.abort(); }, { once: true });
+      }
+      const timer = setTimeout(function () { controller.abort(); }, timeoutMs);
       try {
-        const params = new URLSearchParams({ q: query, limit: "6", lat: "12.9716", lon: "77.5946" });
-        const response = await fetch("https://photon.komoot.io/api/?" + params.toString(), {
-          signal: searchController.signal
-        });
-        if (!response.ok) throw new Error("Location search failed");
-        const data = await response.json();
-        if (locationInput.value.trim() === query) renderSuggestions(data.features || []);
-      } catch (error) {
-        if (error.name !== "AbortError") showSuggestionStatus("Location search is unavailable. You can still enter the address manually.");
+        return await fetch(url, Object.assign({}, options, { signal: controller.signal }));
+      } finally {
+        clearTimeout(timer);
       }
     }
 
+    function mergeFeatures(localList, remoteList) {
+      const seen = new Set();
+      const merged = [];
+      localList.concat(remoteList).forEach(function (item) {
+        const label = formatPlace(item).toLowerCase();
+        if (label && !seen.has(label)) {
+          seen.add(label);
+          merged.push(item);
+        }
+      });
+      return merged.slice(0, 7);
+    }
+
+    async function searchPlaces(query) {
+      const cacheKey = query.toLowerCase();
+      const localMatches = getLocalMatches(query);
+
+      if (placeSearchCache.has(cacheKey)) {
+        renderSuggestions(placeSearchCache.get(cacheKey), false);
+        return;
+      }
+
+      if (searchController) searchController.abort();
+      searchController = new AbortController();
+
+      if (localMatches.length) {
+        renderSuggestions(localMatches, true);
+      } else {
+        showSuggestionStatus("Searching nearby places...");
+      }
+
+      try {
+        const biasLat = pin ? String(pin.lat) : "12.9716";
+        const biasLon = pin ? String(pin.lng) : "77.5946";
+        const params = new URLSearchParams({ q: query, limit: "6", lat: biasLat, lon: biasLon });
+        const response = await fetchWithTimeout(
+          "https://photon.komoot.io/api/?" + params.toString(),
+          { signal: searchController.signal },
+          3000
+        );
+        if (!response.ok) throw new Error("Photon search failed");
+        const data = await response.json();
+        const combined = mergeFeatures(localMatches, data.features || []);
+        placeSearchCache.set(cacheKey, combined);
+        if (locationInput.value.trim() === query) renderSuggestions(combined, false);
+      } catch (error) {
+        if (error.name === "AbortError" && locationInput.value.trim() !== query) return;
+        try {
+          const nomParams = new URLSearchParams({
+            q: query + ", Bengaluru, Karnataka, India",
+            format: "jsonv2",
+            addressdetails: "1",
+            limit: "5"
+          });
+          const nomRes = await fetchWithTimeout(
+            "https://nominatim.openstreetmap.org/search?" + nomParams.toString(),
+            { signal: searchController.signal },
+            3500
+          );
+          if (!nomRes.ok) throw new Error("Nominatim fallback failed");
+          const nomData = await nomRes.json();
+          const mapped = (nomData || []).map(function (item) {
+            return {
+              geometry: { coordinates: [parseFloat(item.lon), parseFloat(item.lat)] },
+              properties: {
+                name: item.name || (item.display_name ? item.display_name.split(",")[0] : query),
+                _prebuiltDetail: item.display_name ? item.display_name.split(",").slice(0, 4).join(",").trim() : ""
+              }
+            };
+          });
+          const combined = mergeFeatures(localMatches, mapped);
+          placeSearchCache.set(cacheKey, combined);
+          if (locationInput.value.trim() === query) renderSuggestions(combined, false);
+        } catch (fallbackErr) {
+          if (localMatches.length) {
+            renderSuggestions(localMatches, false);
+          } else if (locationInput.value.trim() === query) {
+            showSuggestionStatus("No instant matches found. You can still type the address or drop a pin on the map.");
+          }
+        }
+      }
+    }
+
+    let suppressNextSearch = false;
     locationInput.addEventListener("input", function () {
-      addressLookupVersion++;
+      if (suppressNextSearch) {
+        suppressNextSearch = false;
+        return;
+      }
       clearTimeout(searchTimer);
       if (searchController) searchController.abort();
 
       const query = locationInput.value.trim();
-      if (query.length < 3) {
+      if (query.length < 2) {
         closeSuggestions();
         return;
       }
 
-      searchTimer = setTimeout(function () { searchPlaces(query); }, 400);
+      const cacheKey = query.toLowerCase();
+      if (placeSearchCache.has(cacheKey)) {
+        renderSuggestions(placeSearchCache.get(cacheKey), false);
+        return;
+      }
+
+      const localMatches = getLocalMatches(query);
+      if (localMatches.length) {
+        renderSuggestions(localMatches, true);
+      }
+
+      searchTimer = setTimeout(function () { searchPlaces(query); }, 120);
     });
 
     locationInput.addEventListener("keydown", function (event) {
@@ -533,37 +742,86 @@ footer{text-align:center;padding:24px;color:var(--dim);font-family:var(--mono);f
       if (!event.target.closest(".location-search")) closeSuggestions();
     });
 
-    function fillAddress(lat, lng) {
-      const lookupVersion = ++addressLookupVersion;
-      const requestedLat = Number(lat);
-      const requestedLng = Number(lng);
+    let reverseGeocodeTimer = null;
+    let reverseGeocodeController = null;
+    let reverseRequestSeq = 0;
+    const addressCache = new Map();
 
-      fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=" + requestedLat + "&lon=" + requestedLng)
-        .then(function (r) {
-          if (!r.ok) throw new Error("Address lookup failed");
-          return r.json();
-        })
-        .then(function (data) {
-          const currentPin = pin;
-          if (
-            lookupVersion === addressLookupVersion &&
-            currentPin &&
-            Math.abs(currentPin.lat - requestedLat) < 0.000001 &&
-            Math.abs(currentPin.lng - requestedLng) < 0.000001 &&
-            data && data.display_name
-          ) {
-            locationInput.value = data.display_name.split(",").slice(0, 3).join(",").trim();
-          }
-        })
-        .catch(function () {
-          if (lookupVersion === addressLookupVersion) {
-            mapHint.textContent = "Pin updated, but the address could not be refreshed. You can edit it manually.";
-          }
-        });
+    function formatShortAddress(data, lat, lng) {
+      if (data) {
+        const a = data.address || {};
+        const parts = [
+          a.road || a.pedestrian || a.footway || a.neighbourhood || a.suburb,
+          a.suburb && a.neighbourhood && a.suburb !== a.neighbourhood ? a.neighbourhood : null,
+          a.city || a.town || a.village || a.county,
+          a.state_district
+        ].filter(Boolean).filter(function (v, idx, arr) { return arr.indexOf(v) === idx; });
+        if (parts.length) return parts.slice(0, 3).join(", ");
+        if (data.display_name) {
+          return data.display_name.split(",").slice(0, 3).join(",").trim();
+        }
+      }
+      return Number(lat).toFixed(5) + ", " + Number(lng).toFixed(5);
     }
 
-    function setPin(lat, lng, skipAddressLookup) {
+    function applyResolvedAddress(text) {
+      suppressNextSearch = true;
+      locationInput.value = text;
+      closeSuggestions();
+    }
+
+    function fillAddress(lat, lng, shouldUpdate) {
+      if (shouldUpdate === false) return;
+      const reqId = ++reverseRequestSeq;
+      const coordFallback = Number(lat).toFixed(5) + ", " + Number(lng).toFixed(5);
+      const key = Number(lat).toFixed(4) + "," + Number(lng).toFixed(4);
+
+      if (addressCache.has(key)) {
+        applyResolvedAddress(addressCache.get(key));
+        return;
+      }
+
+      clearTimeout(reverseGeocodeTimer);
+      if (reverseGeocodeController) reverseGeocodeController.abort();
+
+      // Set immediate coordinate fallback so the address box visibly updates right away
+      applyResolvedAddress(coordFallback);
+
+      reverseGeocodeTimer = setTimeout(function () {
+        reverseGeocodeController = new AbortController();
+        const url = "https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=17&addressdetails=1&lat=" +
+          encodeURIComponent(lat) + "&lon=" + encodeURIComponent(lng);
+        fetchWithTimeout(url, { signal: reverseGeocodeController.signal }, 3500)
+          .then(function (r) {
+            if (!r.ok) throw new Error("Reverse geocode failed");
+            return r.json();
+          })
+          .then(function (data) {
+            if (reqId !== reverseRequestSeq) return;
+            const formatted = formatShortAddress(data, lat, lng);
+            addressCache.set(key, formatted);
+            applyResolvedAddress(formatted);
+          })
+          .catch(function () {
+            if (reqId === reverseRequestSeq) {
+              applyResolvedAddress(coordFallback);
+            }
+          });
+      }, 100);
+    }
+
+    const PIN_HINT = {
+      camera: "Pin placed where the photo was taken (live GPS). Drag it if it is not quite right.",
+      photo: "Pin placed from the photo's GPS tag. Drag it if it is not quite right.",
+      gps: "Pin placed at your current location. Drag it to adjust.",
+      map: "Pin placed. Drag it if you need to adjust the spot.",
+    };
+
+    // source = "camera" | "photo" | "gps" | "map"
+    function setPin(lat, lng, source, options) {
+      const opts = options || {};
       pin = { lat: lat, lng: lng };
+      pinSource = source || "map";
 
       if (pinMarker) {
         pinMarker.setLatLng([lat, lng]);
@@ -572,37 +830,59 @@ footer{text-align:center;padding:24px;color:var(--dim);font-family:var(--mono);f
         pinMarker.on("dragend", function () {
           const p = pinMarker.getLatLng();
           pin = { lat: p.lat, lng: p.lng };
-          fillAddress(p.lat, p.lng);
+          pinSource = "map";
+          mapHint.textContent = PIN_HINT.map;
+          fillAddress(p.lat, p.lng, true);
         });
       }
 
-      pickMap.setView([lat, lng], Math.max(pickMap.getZoom(), 16));
-      mapHint.textContent = "Pin placed. Drag it if you need to adjust the spot.";
-      if (!skipAddressLookup) fillAddress(lat, lng);
+      if (pickMap.getZoom() < 16) {
+        pickMap.setView([lat, lng], 16, { animate: true });
+      } else {
+        pickMap.panTo([lat, lng], { animate: true });
+      }
+      mapHint.textContent = PIN_HINT[pinSource];
+      fillAddress(lat, lng, opts.overwriteAddress !== false);
     }
 
-    pickMap.on("click", function (e) { setPin(e.latlng.lat, e.latlng.lng); });
+    function clearPin() {
+      if (pinMarker) { pickMap.removeLayer(pinMarker); pinMarker = null; }
+      pin = null;
+      pinSource = null;
+      mapHint.textContent = "Tap the map to drop a pin, or use your current location.";
+    }
 
-    function useMyLocation() {
+    pickMap.on("click", function (e) {
+      setPin(e.latlng.lat, e.latlng.lng, "map", { overwriteAddress: true });
+    });
+
+    // auto = true on initial load: never overwrite a pin or address that already exists.
+    // auto = false when clicking "Use current location": always update pin AND address.
+    function useMyLocation(auto) {
       if (!navigator.geolocation) {
-        mapHint.textContent = "Your browser has no GPS. Tap the map to drop a pin instead.";
+        if (!pin) mapHint.textContent = "Your browser has no GPS. Tap the map to drop a pin instead.";
         return;
       }
-      mapHint.textContent = "Finding your location...";
+      if (!pin) mapHint.textContent = "Finding your location...";
       navigator.geolocation.getCurrentPosition(
-        function (position) { setPin(position.coords.latitude, position.coords.longitude); },
-        function () { mapHint.textContent = "Could not get your location. Tap the map to drop a pin instead."; },
-        { enableHighAccuracy: true, timeout: 10000 }
+        function (position) {
+          if (auto === true && pin) return;
+          setPin(position.coords.latitude, position.coords.longitude, "gps", { overwriteAddress: true });
+        },
+        function () {
+          if (!pin) mapHint.textContent = "Could not get your location. Tap the map to drop a pin instead.";
+        },
+        { enableHighAccuracy: false, maximumAge: 30000, timeout: 6000 }
       );
     }
 
-    document.getElementById("useGpsBtn").addEventListener("click", useMyLocation);
-    useMyLocation();
+    document.getElementById("useGpsBtn").addEventListener("click", function () { useMyLocation(false); });
+    useMyLocation(true);
 
-    form.addEventListener("submit", async function (event) {
+        form.addEventListener("submit", async function (event) {
       event.preventDefault();
 
-      if (!photoData) { showMessage("Please upload a photo.", "error"); return; }
+      if (!photoData) { showMessage("Please take or upload a photo.", "error"); return; }
       if (description.value.trim() === "") { showMessage("Please describe the issue.", "error"); return; }
       if (locationInput.value.trim() === "") { showMessage("Please enter the location.", "error"); return; }
       if (!pin) { showMessage("Please drop a pin on the map so the issue shows up on the Community Map.", "error"); return; }
@@ -617,7 +897,7 @@ footer{text-align:center;padding:24px;color:var(--dim);font-family:var(--mono);f
           body: JSON.stringify({
             category: category,
             description: description.value.trim(),
-            location: { address: locationInput.value.trim(), lat: pin.lat, lng: pin.lng },
+            location: { address: locationInput.value.trim(), lat: pin.lat, lng: pin.lng, source: pinSource },
             severity: document.querySelector('input[name="severity"]:checked').value,
             photo: photoData,
           }),

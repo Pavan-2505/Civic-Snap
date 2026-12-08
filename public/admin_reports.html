@@ -287,6 +287,14 @@ td.id{font-family:var(--mono);font-size:12px;color:var(--muted)}
 .imgbox b{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);font-weight:500}
 .imgbox img{max-width:100%;max-height:150px;border-radius:8px}
 .imgbox input[type=file]{font-size:.8rem;margin-top:8px;max-width:100%}
+.imgbox.need{border-color:var(--danger);background:rgba(248,113,113,.05)}
+.geo-line{font-size:.78rem;line-height:1.35}
+.geo-line.ok{color:var(--success)}
+.geo-line.warn{color:#fbbf24}
+.alt-upload{display:block;font-size:.75rem;color:var(--dim);margin-top:4px}
+.resolve-note{margin:12px 0 0;padding:10px 12px;border-radius:10px;font-size:.85rem;line-height:1.4}
+.resolve-note.need{background:rgba(248,113,113,.13);color:var(--danger);border:1px solid rgba(248,113,113,.3)}
+.resolve-note.ready{background:rgba(52,211,153,.13);color:var(--success);border:1px solid rgba(52,211,153,.3)}
 .actions{display:flex;justify-content:space-between;gap:10px;margin-top:24px;flex-wrap:wrap}
 
 @media(max-width:1000px){
@@ -351,6 +359,8 @@ td.id{font-family:var(--mono);font-size:12px;color:var(--muted)}
 })();
 
 </script>
+<script src="exif-gps.js"></script>
+<script src="geocam.js"></script>
   <link rel="icon" type="image/png" href="/civicsnap-mark.png">
 </head>
 <body>
@@ -424,10 +434,14 @@ td.id{font-family:var(--mono);font-size:12px;color:var(--muted)}
 
     <div class="imgs">
       <div class="imgbox"><b>Before</b><div id="beforeBox"></div></div>
-      <div class="imgbox"><b>After (resolved)</b><div id="afterBox"></div>
-        <input type="file" id="afterFile" accept="image/*" aria-label="Upload after image">
+      <div class="imgbox" id="afterImgbox"><b>After (resolved) &middot; photo required to resolve</b><div id="afterBox"></div>
+        <div id="afterGeo" class="geo-line"></div>
+        <button type="button" class="btn" id="afterCamBtn">&#128247; Take photo with GPS</button>
+        <label class="alt-upload">or upload a photo that already has a GPS tag<input type="file" id="afterFile" accept="image/*" aria-label="Upload a geotagged after image"></label>
       </div>
     </div>
+    <div id="afterCamHost"></div>
+    <div id="resolveNote" class="resolve-note" hidden></div>
 
     <div class="actions">
       <button class="btn danger" id="deleteBtn">Delete report</button>
@@ -488,7 +502,11 @@ const Store = {
         body: JSON.stringify({ status: report.status, category: report.category, adminNote: report.adminNote, afterPhoto: report.afterPhoto })
       });
       if (sessionExpired(res)) return;
-      if (!res.ok) throw new Error("Could not save report");
+      if (!res.ok) {
+        let msg = "Could not save report";
+        try { const j = await res.json(); if (j && j.message) msg = j.message; } catch (e) {}
+        throw new Error(msg);
+      }
       return;
     }
     const all = await this.getAll();
@@ -605,7 +623,7 @@ function animateBars(scope){
 }
 
 
-let currentId = null, pendingAfter = null, statusFilter = qs.get("status") || "";
+let currentId = null, pendingAfter = null, pendingAfterGps = null, statusFilter = qs.get("status") || "";
 
 function renderChips(){
   const all = [["", `All · ${reports.length}`]].concat(STATUSES.map(s => [s, `${s} · ${countBy(s)}`]));
@@ -663,12 +681,19 @@ function exportCsv(){
 function openModal(id){
   const r = reports.find(x => x.id === id); if (!r) return;
   currentId = id; pendingAfter = r.afterPhoto || null;
+  afterCam.close(); setNote("", "");
+  // GPS of the saved "after" photo: stored by the server, or (older reports) read from the photo itself
+  pendingAfterGps = (r.afterLocation && r.afterLocation.lat != null && r.afterLocation.lng != null)
+    ? { lat: r.afterLocation.lat, lng: r.afterLocation.lng }
+    : (r.afterPhoto ? GeoCam.dataUrlGps(r.afterPhoto) : null);
   $("mTitle").textContent = r.title;
   $("mMeta").textContent = `${r.id} • Reported by ${r.reportedBy || "Unknown"} on ${fmtDate(r.createdAt)} • ${addr(r)}${r.severity ? " • " + r.severity + " severity" : ""}`;
   $("mDesc").textContent = r.description || "No description provided.";
   const loc = r.location || {};
-  $("mMap").innerHTML = (loc.lat && loc.lng)
-    ? `<a href="https://www.google.com/maps?q=${loc.lat},${loc.lng}" target="_blank" rel="noopener">Open location on map ↗</a>` : "";
+  const pinFrom = { camera: "photo taken live in the app, with the device GPS", photo: "pin read from the photo's GPS tag", gps: "pin from the citizen's device GPS", map: "pin placed on the map by hand" }[loc.source] || "";
+  $("mMap").innerHTML = ((loc.lat && loc.lng)
+    ? `<a href="https://www.google.com/maps?q=${loc.lat},${loc.lng}" target="_blank" rel="noopener">Open location on map ↗</a>` + (pinFrom ? ` <span style="color:var(--dim)">(${pinFrom})</span>` : "") : "")
+    + (pendingAfterGps ? ` &nbsp;&middot;&nbsp; <a href="https://www.google.com/maps?q=${pendingAfterGps.lat},${pendingAfterGps.lng}" target="_blank" rel="noopener">Open resolved-photo location ↗</a>` : "");
   fillSelect($("mStatus"), STATUSES); $("mStatus").value = r.status;
   fillSelect($("mCat"), CATEGORIES); $("mCat").value = r.category;
   $("mNote").value = r.adminNote || "";
@@ -680,16 +705,68 @@ function renderSteps(status){
   const idx = STATUSES.indexOf(status);
   $("mSteps").innerHTML = STATUSES.map((s, i) => `<div class="${i <= idx ? "done" : ""}">${s}</div>`).join("");
 }
-function showAfter(){ $("afterBox").innerHTML = pendingAfter ? `<img src="${esc(pendingAfter)}" alt="After">` : "No image uploaded yet"; }
-function closeModal(){ $("overlay").classList.remove("open"); $("afterFile").value = ""; }
+function showAfter(){
+  $("afterBox").innerHTML = pendingAfter ? `<img src="${esc(pendingAfter)}" alt="After">` : "No photo yet";
+  const el = $("afterGeo");
+  if (!pendingAfter) { el.className = "geo-line"; el.textContent = ""; return; }
+  if (!pendingAfterGps) { el.className = "geo-line warn"; el.textContent = "No GPS tag on this photo (older upload). Take a new photo with the camera to resolve."; return; }
+  const r = reports.find(x => x.id === currentId), loc = (r && r.location) || {};
+  let text = `GPS-stamped at ${pendingAfterGps.lat.toFixed(5)}, ${pendingAfterGps.lng.toFixed(5)}`, far = false;
+  if (loc.lat != null && loc.lng != null) {
+    const d = ExifGps.distanceMeters(loc.lat, loc.lng, pendingAfterGps.lat, pendingAfterGps.lng);
+    far = d > 300;
+    text += ` · ${GeoCam.formatDistance(d)} from the reported spot`;
+  }
+  el.className = "geo-line " + (far ? "warn" : "ok");
+  el.textContent = (far ? "⚠ " : "✔ ") + text + (far ? " (far from the report location)" : "");
+}
+function closeModal(){ afterCam.close(); $("overlay").classList.remove("open"); $("afterFile").value = ""; }
+
+// ---- "Resolved needs a geotagged photo" -------------------------------------
+// The rule applies when a report is being moved TO Resolved. The server enforces it too.
+function needsResolvePhoto(r){
+  return $("mStatus").value === "Resolved" && r.status !== "Resolved" && !(pendingAfter && pendingAfterGps);
+}
+function setNote(text, kind){
+  const n = $("resolveNote");
+  n.textContent = text; n.className = "resolve-note" + (kind ? " " + kind : ""); n.hidden = !text;
+  $("afterImgbox").classList.toggle("need", kind === "need");
+}
+function updateResolveNote(){
+  const r = reports.find(x => x.id === currentId); if (!r) return;
+  if (needsResolvePhoto(r)) setNote("To mark this report Resolved, take a photo of the fixed issue with the camera button. The GPS location is added to the photo automatically.", "need");
+  else if ($("mStatus").value === "Resolved" && r.status !== "Resolved") setNote("Photo ready. Saving will mark this report Resolved, and the citizen will see this photo.", "ready");
+  else setNote("", "");
+}
+
+// ---- Live camera for the "after" photo (GPS is required) ----------------------
+const afterCam = GeoCam.create({
+  host: $("afterCamHost"),
+  requireGps: true,
+  label: "After fix",
+  maxSize: 1280,
+  onError: msg => { setNote(msg, "need"); toast(msg); },
+  onCapture: r => {
+    pendingAfter = r.dataUrl;
+    pendingAfterGps = { lat: r.lat, lng: r.lng };
+    showAfter(); updateResolveNote();
+    toast("Photo captured with GPS location");
+  }
+});
+$("afterCamBtn").addEventListener("click", () => {
+  setNote("", "");
+  // once the camera is open, scroll it into view so the Capture button is visible
+  afterCam.open().then(opened => { if (opened) $("afterCamHost").scrollIntoView({ behavior: "smooth", block: "nearest" }); });
+});
 
 async function refresh(){ await loadReports(); renderChips(); renderTable(); }
 
 async function saveReport(){
   const r = reports.find(x => x.id === currentId); if (!r) return;
+  if (needsResolvePhoto(r)) { updateResolveNote(); toast("Add a photo taken with the camera (with GPS) before resolving"); return; }
   const updated = { ...r, status: $("mStatus").value, category: $("mCat").value, adminNote: $("mNote").value, afterPhoto: pendingAfter };
   try { await Store.update(updated); closeModal(); await refresh(); toast(`${updated.id} updated to ${updated.status}`); }
-  catch (e) { toast(e.message); }
+  catch (e) { setNote(e.message, "need"); toast(e.message); }
 }
 async function deleteReport(){
   if (!confirm("Delete this report permanently?")) return;
@@ -698,12 +775,19 @@ async function deleteReport(){
 }
 
 $("rows").addEventListener("click", e => { const b = e.target.closest("button[data-id]"); if (b) openModal(b.dataset.id); });
-$("mStatus").addEventListener("change", e => renderSteps(e.target.value));
-$("afterFile").addEventListener("change", e => {
+$("mStatus").addEventListener("change", e => { renderSteps(e.target.value); updateResolveNote(); });
+// Fallback to the camera: an uploaded photo is accepted ONLY if it already carries a GPS tag
+$("afterFile").addEventListener("change", async e => {
   const f = e.target.files[0]; if (!f) return;
-  const fr = new FileReader();
-  fr.onload = () => { pendingAfter = fr.result; showAfter(); };
-  fr.readAsDataURL(f);
+  if (!f.type.startsWith("image/") || f.size > 15 * 1024 * 1024) { setNote("Choose an image under 15 MB.", "need"); e.target.value = ""; return; }
+  const gps = await GeoCam.readPhotoGps(f);
+  if (!gps) { setNote("That photo has no GPS location, so it cannot be used as proof. Use the camera button instead.", "need"); e.target.value = ""; return; }
+  try {
+    const small = await GeoCam.shrinkFile(f, 1280);              // shrinking erases the tag...
+    pendingAfter = GeoCam.attachGps(small, gps.lat, gps.lng);     // ...so write it back into the smaller copy
+    pendingAfterGps = gps;
+    showAfter(); updateResolveNote();
+  } catch (err) { setNote("Could not read that photo. Try another one.", "need"); }
 });
 $("saveBtn").addEventListener("click", saveReport);
 $("deleteBtn").addEventListener("click", deleteReport);

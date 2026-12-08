@@ -17,8 +17,11 @@ CivicSnap/
 │   ├── auth.js            register / login / create admin
 │   └── reports.js         create, read, update, delete reports
 ├── middleware/auth.js     checks the login token on protected routes
+├── utils/geotag.js        reads the GPS location out of a saved photo (used to verify geotags)
 └── public/                the web pages
     ├── login.html             choose Admin or Citizen
+    ├── exif-gps.js            reads / writes the GPS location inside a JPEG (used by the pages AND the server)
+    ├── geocam.js              in-app camera: takes the photo and stamps the live GPS location on it
     ├── citizen.html           citizen login
     ├── citizen_register.html  citizen sign-up
     ├── citizen_report.html    COMMUNITY MAP  (shows ALL reports)
@@ -101,9 +104,42 @@ Notes:
 | Page | Who | What it does |
 | :---- | :---- | :---- |
 | Community Map (`citizen_report.html`) | citizen | Every report from the `reports` collection as a pin, coloured by status. Click a pin for photo, details, who reported it. |
-| My Reports (`my_reports.html`) | citizen | Only the reports **you** submitted, with status, admin note and "after" photo. The server decides who you are from your login token, so nobody can see another citizen's list. |
-| Add Issue (`add-issue.html`) | citizen | Category, photo (auto-shrunk), description, address, map pin (GPS or tap/drag). Saves to `reports`. |
-| Admin Dashboard (`admin_dashboard.html`) | admin | Stats, category chart, searchable table of all reports, change status/category/note, upload "after" photo, delete report, add another admin. |
+| My Reports (`my_reports.html`) | citizen | Only the reports **you** submitted, with status, admin note and the geotagged "photo of the fix" once resolved. The server decides who you are from your login token, so nobody can see another citizen's list. |
+| Add Issue (`add-issue.html`) | citizen | Category, photo (auto-shrunk), description, address, map pin (app camera with GPS, the geotag of an uploaded photo, device GPS, or tap/drag). Saves to `reports`. |
+| Admin Dashboard (`admin_dashboard.html`) | admin | Stats, category chart, searchable table of all reports, change status/category/note, add the "after" photo with the app camera (required to mark Resolved), delete report, add another admin. |
+
+## Geotagged photos (camera + GPS)
+
+The app can take the photo itself and write the GPS location into it, so a report (and the proof that it was fixed) is tied to a real place.
+
+**Citizen: Add Issue**
+- **"Take a photo with GPS"** opens the device camera inside the page and asks the device for a GPS fix. When the citizen taps **Capture**, the page:
+  1. takes and shrinks the photo,
+  2. prints a small stamp (coordinates, date and time) on the bottom of the picture,
+  3. writes the same coordinates **inside the JPEG file** (EXIF GPS),
+  4. places the map pin at that spot and fills the address. The pin can still be dragged.
+- **Uploading an existing photo** also works: if the photo has a GPS tag, the pin is placed from it automatically. (Shrinking a photo erases its tag, so the page reads the tag first and writes it back into the smaller copy.)
+- No GPS (permission blocked or indoors)? The camera still works, and the citizen taps the map to mark the spot.
+- `location.source` records where each pin came from: `camera`, `photo`, `gps` or `map`.
+  The **server double-checks** it: `camera` / `photo` are only kept if the saved photo really contains a GPS location and the pin is within 25 m of it. Otherwise it is stored as `map`.
+
+**Admin: marking a report Resolved**
+- To move a report to **Resolved** the admin **must** add a photo of the fixed issue. In the report's View popup: **"Take photo with GPS"** (GPS is required for admins, so Capture stays disabled until there is a GPS fix).
+- If there is no camera, the admin can instead upload a photo **that already has a GPS tag**. A photo without a tag is rejected.
+- The popup shows where the photo was taken and how far that is from the reported spot (a warning if it is more than 300 m away, but it does not block saving).
+- The **server enforces the rule too**, not just the page: `PUT /api/reports/:id` with `status: "Resolved"` is refused (400) unless the report has a JPEG whose GPS location the server can read. The server also stores `afterLocation` (read from the photo itself), `resolvedAt` and `resolvedBy`.
+- Re-opening a report (any status other than Resolved) clears `resolvedAt` / `resolvedBy`.
+- Reports that were already Resolved before this feature are not affected; their old photos stay as they are.
+
+**What the citizen sees**
+- **My Reports:** "Resolved on <date> - photo of the fix", the photo, "GPS-stamped photo, taken at ... (N m from your report)" with an Open location link, plus the admin's note.
+- **Community Map:** the pin's popup shows the same photo for resolved reports.
+
+**Good to know**
+- The camera and GPS need **HTTPS** (a Vercel link is fine) or `http://localhost`. On a phone opening `http://192.168.x.x:3000` they are blocked.
+- Only **JPEG** photos carry the GPS tag this page reads. WhatsApp, Instagram and screenshots strip it. The phone camera app needs "Location tags" on.
+- A laptop without GPS uses Wi-Fi positioning, which can be off by hundreds of metres. Phones are much more accurate.
+- A live capture proves the photo was taken now at the device's reported location. It is strong evidence, not proof: someone determined could fake a device location.
 
 ## API (for your report / viva)
 
@@ -114,8 +150,8 @@ Notes:
 | POST `/api/admin/create` | admin | create another admin |
 | GET `/api/reports` | any logged-in user | all reports (map \+ dashboard) |
 | GET `/api/reports/mine` | citizen | only my reports |
-| POST `/api/reports` | citizen | submit a report |
-| PUT `/api/reports/:id` | admin | update status / category / note / after photo |
+| POST `/api/reports` | citizen | submit a report (`location: { address, lat, lng, source }`) |
+| PUT `/api/reports/:id` | admin | update status / category / note / after photo. **Resolved is refused unless the report has a photo with a GPS location** |
 | DELETE `/api/reports/:id` | admin | delete a report |
 
 ## What was changed from the team's original files (so everyone is in the loop)
@@ -141,6 +177,9 @@ Notes:
 | Map is grey / blank | Needs internet (map tiles \+ Leaflet load from the web). |
 | Pin address not auto-filled | Needs internet; you can type the address yourself. |
 | "Please log in first" / sent back to login | Your 8-hour login expired. Log in again. |
+| The camera does not open | The page must be `https://` or `http://localhost`, and the browser must be allowed to use the camera. |
+| Admin: Capture says "GPS needed" | Allow location for the site, switch on the device's location, go near a window, then tap **Retry GPS**. |
+| "That photo has no GPS location" | Use the **Take photo with GPS** button, or upload an original photo from the phone gallery (not from WhatsApp). |
 
 ## Security notes
 
