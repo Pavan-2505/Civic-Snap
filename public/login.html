@@ -23,9 +23,10 @@
   --mx:-400px; --my:-400px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html{color-scheme:dark}
+html{color-scheme:dark;overflow-x:hidden}
 body{
   font-family:var(--body);color:var(--ink);min-height:100vh;line-height:1.5;
+  overflow-x:hidden;
   -webkit-font-smoothing:antialiased;
   background:
     radial-gradient(1100px 560px at 88% -8%,rgba(45,212,191,.13),transparent 60%),
@@ -153,10 +154,46 @@ body{display:block}
 .choice .go{margin-left:auto;font-size:1.4rem;color:var(--teal);transition:transform .25s}
 .choice:hover .go{transform:translateX(4px)}
 .choose-label{margin-bottom:14px}
-@media(max-width:860px){.hero{grid-template-columns:1fr;gap:34px;padding-top:40px}}
+.coords{position:fixed;left:24px;bottom:18px;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--dim);z-index:1}
 
+/* ---- Tablet & Stacked Hero Viewports ---- */
+@media(max-width:860px){
+  .hero{grid-template-columns:1fr;align-content:center;gap:34px;padding:40px clamp(20px,6vw,48px) 52px}
+  .brand{max-width:100%}
+  .brand-logo{height:84px;max-width:100%}
+  .hero p.lead,.choices{max-width:520px}
+  .choice{min-height:74px}
+  .coords{display:none}
+}
 
-@media(max-width:600px){.brand-logo{height:78px;max-width:min(390px,72vw)}}
+/* ---- Mobile Phones ---- */
+@media(max-width:600px){
+  .hero{padding:28px 18px 36px;gap:26px}
+  .brand-logo{height:70px;max-width:min(360px,78vw)}
+  .hero .big{margin:14px 0 16px}
+  .hero p.lead{font-size:.96rem;max-width:100%}
+  .choices{max-width:100%;gap:12px}
+  .choose-label{margin-bottom:4px}
+  .choice{padding:18px 18px;gap:14px}
+  .choice:hover{transform:none}
+  .choice b{font-size:1.45rem}
+}
+
+/* ---- Compact Phones (<= 380px) ---- */
+@media(max-width:380px){
+  .hero{padding:22px 14px 30px;gap:22px}
+  .brand-logo{height:58px}
+  .hero .big{font-size:2.7rem}
+  .hero .big span{-webkit-text-stroke:1.2px var(--teal)}
+  .choice{padding:15px 14px;gap:12px}
+  .choice b{font-size:1.3rem}
+}
+
+/* ---- Landscape Phones / Short Screens ---- */
+@media(max-height:600px){
+  .hero{padding-top:24px;padding-bottom:24px;gap:22px}
+  .coords{display:none}
+}
 </style>
 <script>
 (function(){

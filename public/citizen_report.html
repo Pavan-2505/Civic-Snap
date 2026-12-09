@@ -25,9 +25,10 @@
   --mx:-400px; --my:-400px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html{color-scheme:dark}
+html{color-scheme:dark;overflow-x:hidden}
 body{
   font-family:var(--body);color:var(--ink);min-height:100vh;line-height:1.5;
+  overflow-x:hidden;
   -webkit-font-smoothing:antialiased;
   background:
     radial-gradient(1100px 560px at 88% -8%,rgba(45,212,191,.13),transparent 60%),
@@ -248,9 +249,65 @@ body{display:block}
 .ai-form button{padding:9px 14px;border-radius:8px;border:0;background:var(--teal);color:#04211d;font-weight:700;font-size:.85rem;cursor:pointer}
 .ai-form button:disabled{opacity:.5;cursor:not-allowed}
 
+/* ---- Tablet & Touch Viewports ---- */
+@media(max-width:900px){
+  .brand-logo{height:76px;max-width:100%}
+  .feed-controls{width:100%}
+  .feed-controls input{flex:1 1 100%;min-width:0;font-size:16px}
+  .feed-controls select{flex:1 1 180px;font-size:16px}
+  .ai-form input{font-size:16px}
+  .card-upvote,.card-loc,.popup-upvote{min-height:42px}
+}
+
+/* ---- Mobile Phones ---- */
 @media(max-width:600px){
-  .brand-logo{height:78px;max-width:min(390px,72vw)}
-  .feed-controls input{min-width:100%}
+  .topnav{padding:10px 16px;gap:8px}
+  .brand-logo{height:58px;max-width:min(320px,78vw)}
+  .topnav nav{width:100%;justify-content:space-between;gap:4px}
+  .topnav nav a.nl{padding:8px 8px;font-size:10.5px;letter-spacing:.08em}
+  .topnav nav .btn.small{padding:7px 11px;font-size:.78rem}
+
+  .wrap{padding:22px 16px 96px}
+  .head{gap:14px;margin-bottom:18px}
+  .mini-stats{display:grid;grid-template-columns:repeat(3,1fr);width:100%;gap:8px}
+  .ms{min-width:0;padding:10px 12px}
+  .ms b{font-size:1.55rem}
+
+  #map{height:52vh;min-height:300px;max-height:430px}
+  .leaflet-popup-content{min-width:185px;max-width:240px;margin:10px 12px}
+
+  .legend{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}
+  .lg{justify-content:center;padding:9px 10px;font-size:10.5px;min-height:40px}
+
+  .feed-sec{margin-top:34px}
+  .feed-controls{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .feed-controls input{grid-column:1 / -1;width:100%}
+  .feed-controls select{width:100%;min-width:0}
+  .feed-grid{grid-template-columns:1fr;gap:14px}
+  .rcard-media{height:175px}
+
+  .ai-fab{right:16px;bottom:16px;padding:11px 15px;font-size:.85rem}
+  .ai-drawer{right:12px;left:12px;bottom:70px;width:auto;max-height:calc(100dvh - 92px)}
+  .ai-msgs{max-height:35dvh}
+  .toast{left:16px;right:16px;bottom:72px;transform:none;text-align:center}
+}
+
+/* ---- Compact Phones (<= 380px) ---- */
+@media(max-width:380px){
+  .brand-logo{height:48px}
+  .topnav nav a.nl{padding:7px 6px;font-size:10px;letter-spacing:.05em}
+  .ms{padding:8px 9px}
+  .ms b{font-size:1.35rem}
+  .lg{font-size:10px;padding:8px 6px;gap:6px}
+  .feed-controls{grid-template-columns:1fr}
+  .rcard-body{padding:13px 14px 12px}
+  .rcard-foot{padding:10px 14px}
+}
+
+/* ---- Landscape Phones / Short Screens ---- */
+@media(max-height:540px){
+  .ai-drawer{bottom:64px;max-height:calc(100dvh - 76px)}
+  .ai-msgs{max-height:130px}
 }
 </style>
 <script>

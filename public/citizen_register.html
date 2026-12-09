@@ -23,9 +23,10 @@
   --mx:-400px; --my:-400px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html{color-scheme:dark}
+html{color-scheme:dark;overflow-x:hidden}
 body{
   font-family:var(--body);color:var(--ink);min-height:100vh;line-height:1.5;
+  overflow-x:hidden;
   -webkit-font-smoothing:antialiased;
   background:
     radial-gradient(1100px 560px at 88% -8%,rgba(45,212,191,.13),transparent 60%),
@@ -148,10 +149,39 @@ body{display:flex;align-items:center;justify-content:center;padding:24px}
 .auth .back{display:inline-flex;margin:0 0 20px;width:auto;padding:6px 12px;font-size:.8rem}
 .btn-submit{}
 .coords{position:fixed;left:24px;bottom:18px;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--dim);z-index:1}
-@media(max-width:520px){.auth{padding:28px 22px}.coords{display:none}}
 
+/* ---- Tablet & Touch Viewports ---- */
+@media(max-width:900px){
+  input[type=text],input[type=password],input[type=search],select,textarea{font-size:16px}
+  .btn{min-height:44px}
+  .brand{max-width:100%}
+  .brand-logo{height:84px;max-width:100%}
+}
 
-@media(max-width:600px){.brand-logo{height:78px;max-width:min(390px,72vw)}}
+/* ---- Mobile Phones ---- */
+@media(max-width:600px){
+  body{padding:16px}
+  .auth{padding:28px 22px 24px}
+  .auth .brand{margin-bottom:16px}
+  .brand-logo{height:72px;max-width:100%}
+  .auth h1{font-size:2.1rem}
+  .coords{display:none}
+}
+
+/* ---- Compact Phones (<= 380px) ---- */
+@media(max-width:380px){
+  body{padding:12px}
+  .auth{padding:22px 16px 20px}
+  .brand-logo{height:60px}
+  .auth h1{font-size:1.85rem}
+}
+
+/* ---- Landscape Phones / Short Screens ---- */
+@media(max-height:640px){
+  body{align-items:flex-start;padding-top:16px;padding-bottom:16px}
+  .auth{margin:auto}
+  .coords{display:none}
+}
 </style>
 <script>
 (function(){
