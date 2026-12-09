@@ -39,6 +39,8 @@ const reportSchema = new mongoose.Schema({
   severity: { type: String, enum: SEVERITIES, default: "Medium" },
   reportedBy: { type: String, required: true }, // citizen's username
   adminNote: { type: String, default: "" },
+  upvotes: { type: Number, default: 0 },
+  upvotedBy: { type: [String], default: [] },
   createdAt: { type: Date, default: Date.now },
 });
 

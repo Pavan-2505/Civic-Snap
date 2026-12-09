@@ -141,7 +141,8 @@ body{display:block}
 .shell{display:flex;min-height:100vh}
 .sidebar{width:280px;flex-shrink:0;position:sticky;top:0;height:100vh;padding:26px 16px 20px;display:flex;flex-direction:column;gap:6px;
   background:rgba(6,14,26,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-right:1px solid var(--line);z-index:30}
-.sidebar .brand-logo{height:78px;max-width:245px}.sidebar .brand{margin:0 8px 26px}
+.sidebar .brand{display:flex;align-items:center;margin:0 8px 26px;max-width:calc(100% - 16px)}
+.sidebar .brand-logo{display:block;width:auto;max-width:100%;height:78px;object-fit:contain;object-position:left center}
 .nav-label{margin:0 10px 8px}
 .sidebar nav{display:flex;flex-direction:column;gap:4px}
 .sidebar nav a{position:relative;display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:10px;color:var(--muted);
@@ -300,7 +301,6 @@ td.id{font-family:var(--mono);font-size:12px;color:var(--muted)}
 @media(max-width:520px){.imgs{grid-template-columns:1fr}}
 .grid2>*,.grid3>*{min-width:0}
 
-
 @media(max-width:600px){.brand-logo{height:78px;max-width:min(390px,72vw)}}
 </style>
 <script>
@@ -349,15 +349,16 @@ td.id{font-family:var(--mono);font-size:12px;color:var(--muted)}
   window.CS={reveal:reveal,countUp:countUp};
   document.addEventListener('DOMContentLoaded',function(){reveal();countUp();});
 })();
-
 </script>
-  <link rel="icon" type="image/png" href="/civicsnap-mark.png">
 </head>
 <body>
 <div class="topo"></div><div class="topo-lit"></div><div class="glow"></div>
 <div class="page shell">
 <aside class="sidebar" id="sidebar">
-  <a class="brand" href="admin_dashboard.html"><img class="brand-logo" src="civicsnap-logo.png" alt="CivicSnap"></a>
+  <a class="brand" href="admin_dashboard.html">
+    <img class="brand-logo" src="civicsnap-mark.png" alt="CivicSnap"
+         onerror="if(!this.dataset.f){this.dataset.f=1;this.src='/civicsnap-mark.png';}else{this.replaceWith(Object.assign(document.createElement('span'),{className:'mark'}),document.createTextNode('CivicSnap'));}">
+  </a>
   <div class="eyebrow nav-label">Console</div>
   <nav>
     <a href="admin_dashboard.html"><i>01</i>Overview</a>
@@ -365,7 +366,7 @@ td.id{font-family:var(--mono);font-size:12px;color:var(--muted)}
     <a href="admin_categories.html" class="active"><i>03</i>Categories</a>
     <a href="admin_analytics.html"><i>04</i>Analytics</a>
     <a href="admin_team.html"><i>05</i>Admins</a>
-    </nav>
+  </nav>
   <div class="me">
     <span>Signed in as</span><b id="adminName">Admin</b>
     <button class="btn small ghost" id="logoutBtn">Log out</button>
@@ -402,6 +403,24 @@ const adminToken = localStorage.getItem('adminToken');
 if (CONFIG.REQUIRE_ADMIN_LOGIN && (!adminToken || !localStorage.getItem('adminUser'))) {
   window.location.href = CONFIG.LOGIN_PAGE;
 }
+function getAdminName(){
+  const raw = localStorage.getItem('adminUser');
+  if (!raw) return "Admin";
+  try {
+    const parsed = JSON.parse(raw);
+    if (typeof parsed === "string") {
+      const clean = parsed.trim() || "Admin";
+      localStorage.setItem('adminUser', clean);
+      return clean;
+    }
+    if (parsed && typeof parsed === "object") {
+      const clean = parsed.name || parsed.username || parsed.email || "Admin";
+      localStorage.setItem('adminUser', clean);
+      return clean;
+    }
+  } catch (e) {}
+  return raw;
+}
 function authHeaders(extra){ return Object.assign({ Authorization: 'Bearer ' + adminToken }, extra || {}); }
 function sessionExpired(res){
   if (res.status !== 401) return false;
@@ -422,7 +441,8 @@ const Store = {
       const res = await fetch(`${CONFIG.API_BASE}/reports`, { headers: authHeaders() });
       if (sessionExpired(res)) return [];
       if (!res.ok) throw new Error("Could not load reports");
-      return res.json();
+      const data = await res.json();
+      return Array.isArray(data) ? data : (data.reports || []);
     }
     return JSON.parse(localStorage.getItem(CONFIG.REPORTS_KEY) || "[]");
   },
@@ -478,7 +498,7 @@ async function loadReports(){
 }
 
 // ---- shell wiring (sidebar, logout) ------------------------------------
-$("adminName").textContent = localStorage.getItem('adminUser') || "Admin";
+$("adminName").textContent = getAdminName();
 $("logoutBtn").addEventListener("click", () => {
   localStorage.removeItem('adminUser'); localStorage.removeItem('adminToken');
   window.location.href = CONFIG.LOGIN_PAGE;
@@ -549,7 +569,6 @@ function animateBars(scope){
   requestAnimationFrame(() => (scope || document).querySelectorAll(".bar i[data-w]").forEach(i => { i.style.width = i.dataset.w + "%"; }));
 }
 
-
 const BLURB = {
   "Road & Potholes":"Potholes, cracks and damaged roads",
   "Waste Management":"Garbage, overflowing bins, illegal dumping",
@@ -586,7 +605,6 @@ function render(){
 }
 $("legendHost").innerHTML = STATUSES.map(s => `<span><i style="background:${STATUS_COLORS[s]}"></i>${s}</span>`).join("");
 loadReports().then(render);
-
 </script>
 </body>
 </html>

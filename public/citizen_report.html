@@ -73,10 +73,6 @@ a{color:inherit}
 
 .brand{display:inline-flex;align-items:center;gap:10px;font-family:var(--display);font-weight:700;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;font-size:1.15rem}
 .brand-logo{display:block;width:auto;height:104px;max-width:520px;object-fit:contain;flex:0 0 auto}
-.mark{width:18px;height:18px;border:1.5px solid var(--teal);border-radius:50%;position:relative;flex-shrink:0}
-.mark::before,.mark::after{content:"";position:absolute;background:var(--teal)}
-.mark::before{left:50%;top:-4px;bottom:-4px;width:1.5px;transform:translateX(-50%)}
-.mark::after{top:50%;left:-4px;right:-4px;height:1.5px;transform:translateY(-50%)}
 
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 18px;border-radius:10px;
   border:1px solid var(--line2);background:rgba(255,255,255,.06);color:var(--ink);font-weight:600;font-size:.9rem;
@@ -105,7 +101,7 @@ body{display:block}
 .topnav nav a.nl:hover{color:#fff;background:rgba(255,255,255,.06)}
 .topnav nav a.nl.on{color:var(--teal)}
 .topnav .logout{color:var(--danger)!important}
-.wrap{max-width:1180px;margin:0 auto;padding:34px clamp(16px,4vw,48px) 60px}
+.wrap{max-width:1180px;margin:0 auto;padding:34px clamp(16px,4vw,48px) 90px}
 .head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:24px}
 .head h1{font-size:clamp(2.2rem,5vw,3.6rem);margin:10px 0 6px}
 .mini-stats{display:flex;gap:12px;flex-wrap:wrap}
@@ -114,12 +110,12 @@ body{display:block}
 .ms b{font-family:var(--display);font-size:1.8rem;line-height:1.1}
 
 .mapframe{position:relative;border-radius:12px;padding:6px;border:1px solid var(--line);background:var(--panel)}
-#map{height:68vh;min-height:380px;width:100%;border-radius:8px;background:#0a1626}
+#map{height:62vh;min-height:360px;width:100%;border-radius:8px;background:#0a1626}
 .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.88) saturate(.55)}
 .leaflet-container{font-family:var(--body)}
 .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#0c1828;color:#e7eef6;border:1px solid var(--line2);box-shadow:0 12px 30px rgba(0,0,0,.5)}
 .leaflet-popup-content-wrapper{border-radius:12px}
-.leaflet-popup-content{margin:12px 14px;font-size:13px;line-height:1.5}
+.leaflet-popup-content{margin:12px 14px;font-size:13px;line-height:1.5;min-width:210px}
 .leaflet-container a.leaflet-popup-close-button{color:var(--muted)}
 .leaflet-control-attribution{background:rgba(6,14,26,.7)!important;color:var(--dim)!important}
 .leaflet-control-attribution a{color:var(--muted)!important}
@@ -136,6 +132,86 @@ body{display:block}
 .popup .status{font-weight:700}
 .popup small{color:var(--muted)}
 .popup .after-l{margin:10px 0 5px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#34d399;font-weight:700}
+.popup-upvote{
+  margin-top:9px;width:100%;padding:7px 10px;border-radius:7px;border:1px solid var(--line2);
+  background:rgba(255,255,255,.06);color:var(--ink);font-family:var(--mono);font-size:11px;
+  font-weight:600;cursor:pointer;transition:all .15s;
+}
+.popup-upvote:hover{background:rgba(45,212,191,.15);border-color:var(--teal)}
+.popup-upvote.voted{background:rgba(45,212,191,.22);border-color:var(--teal);color:var(--teal)}
+.popup-upvote:disabled{opacity:.6;cursor:not-allowed}
+
+/* ---- Community Reports Feed Below Map ---- */
+.feed-sec{margin-top:46px}
+.feed-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.feed-head h2{font-size:clamp(1.6rem,3.6vw,2.3rem);margin-top:6px}
+.feed-controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.feed-controls input,.feed-controls select{
+  padding:9px 12px;border-radius:9px;border:1px solid var(--line2);background:rgba(255,255,255,.05);
+  color:var(--ink);font-size:.86rem;outline:none;transition:border-color .2s;
+}
+.feed-controls input{min-width:210px}
+.feed-controls input:focus,.feed-controls select:focus{border-color:var(--teal)}
+.feed-controls select option{background:#0a1626;color:#eef4fa}
+
+.feed-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:18px}
+.rcard{
+  display:flex;flex-direction:column;border-radius:12px;border:1px solid var(--line);
+  background:var(--panel);overflow:hidden;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  transition:border-color .2s,transform .2s;
+}
+.rcard:hover{border-color:var(--line2);transform:translateY(-2px)}
+.rcard-media{position:relative;height:185px;background:#0a1626;overflow:hidden}
+.rcard-media img{width:100%;height:100%;object-fit:cover;display:block}
+.rcard-media.split{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:#060e1a}
+.rcard-badges{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:6px;pointer-events:none}
+.pill{
+  display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:99px;
+  font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+  background:rgba(6,14,26,.84);border:1px solid var(--line2);backdrop-filter:blur(6px);
+}
+.pill.sev-High{color:#f87171;border-color:rgba(248,113,113,.45)}
+.pill.sev-Medium{color:#fbbf24;border-color:rgba(251,191,36,.45)}
+.pill.sev-Low{color:#2dd4bf;border-color:rgba(45,212,191,.45)}
+.after-tag{
+  position:absolute;bottom:8px;right:8px;padding:3px 8px;border-radius:6px;
+  background:rgba(52,211,153,.9);color:#04211d;font-family:var(--mono);font-size:10px;font-weight:700;text-transform:uppercase;
+}
+.rcard-body{padding:15px 16px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
+.rcard-cat{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--teal)}
+.rcard-title{font-size:1.02rem;font-weight:600;line-height:1.3;color:#fff}
+.rcard-desc{font-size:.86rem;color:var(--muted);line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.rcard-meta{margin-top:auto;padding-top:8px;border-top:1px solid var(--line);font-size:.78rem;color:var(--muted);display:flex;flex-direction:column;gap:3px}
+.rcard-foot{display:flex;gap:8px;align-items:center;padding:12px 16px;border-top:1px solid var(--line);background:rgba(0,0,0,.18)}
+.card-upvote{
+  flex:1;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  padding:8px 12px;border-radius:9px;border:1px solid var(--line2);
+  background:rgba(255,255,255,.06);color:var(--ink);font-family:var(--mono);font-size:11px;
+  font-weight:600;cursor:pointer;transition:all .18s;
+}
+.card-upvote:hover{background:rgba(45,212,191,.16);border-color:var(--teal)}
+.card-upvote.voted{background:rgba(45,212,191,.22);border-color:var(--teal);color:var(--teal)}
+.card-upvote:disabled{opacity:.6;cursor:not-allowed}
+.card-loc{
+  padding:8px 11px;border-radius:9px;border:1px solid var(--line2);background:transparent;
+  color:var(--muted);font-family:var(--mono);font-size:11px;cursor:pointer;transition:all .18s;
+}
+.card-loc:hover{color:#fff;border-color:var(--teal);background:rgba(255,255,255,.06)}
+.card-loc:disabled{opacity:.35;cursor:not-allowed}
+.feed-empty{
+  padding:34px 20px;text-align:center;border:1px dashed var(--line2);border-radius:12px;
+  color:var(--muted);font-size:.92rem;
+}
+
+/* ---- Toast Notification ---- */
+.toast{
+  position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:60;
+  padding:10px 18px;border-radius:10px;font-size:.86rem;font-weight:600;
+  background:#0f1f33;border:1px solid var(--teal);color:#fff;box-shadow:0 12px 32px rgba(0,0,0,.6);
+  display:none;
+}
+.toast.err{border-color:var(--danger);color:#fecaca}
+.toast.show{display:block;animation:pop .2s ease}
 
 /* ---- Civic AI Floating Widget ---- */
 .ai-fab{
@@ -172,7 +248,10 @@ body{display:block}
 .ai-form button{padding:9px 14px;border-radius:8px;border:0;background:var(--teal);color:#04211d;font-weight:700;font-size:.85rem;cursor:pointer}
 .ai-form button:disabled{opacity:.5;cursor:not-allowed}
 
-@media(max-width:600px){.brand-logo{height:78px;max-width:min(390px,72vw)}}
+@media(max-width:600px){
+  .brand-logo{height:78px;max-width:min(390px,72vw)}
+  .feed-controls input{min-width:100%}
+}
 </style>
 <script>
 (function(){
@@ -237,8 +316,39 @@ body{display:block}
     <button type="button" class="lg" data-status="In Progress"><i class="dot" style="background:#7c3aed;color:#7c3aed"></i>In Progress <b id="c-In Progress">0</b></button>
     <button type="button" class="lg" data-status="Resolved"><i class="dot" style="background:#15803d;color:#15803d"></i>Resolved <b id="c-Resolved">0</b></button>
   </div>
+
+  <!-- All Community Reports Feed -->
+  <section class="feed-sec" data-reveal style="--d:.18s">
+    <div class="feed-head">
+      <div>
+        <div class="eyebrow">Community feed</div>
+        <h2 class="display">All Reported Issues</h2>
+      </div>
+      <div class="feed-controls">
+        <input type="search" id="feedSearch" placeholder="Search issues, area, or user...">
+        <select id="feedCategory" aria-label="Filter by category">
+          <option value="all">All Categories</option>
+          <option value="Road & Potholes">Road &amp; Potholes</option>
+          <option value="Waste Management">Waste Management</option>
+          <option value="Drainage & Sanitation">Drainage &amp; Sanitation</option>
+          <option value="Street Lighting">Street Lighting</option>
+          <option value="Public Infrastructure">Public Infrastructure</option>
+          <option value="Water-related Issues">Water-related Issues</option>
+          <option value="Other">Other</option>
+        </select>
+        <select id="feedSort" aria-label="Sort reports">
+          <option value="upvotes">Sort: Most Upvoted</option>
+          <option value="newest">Sort: Newest First</option>
+          <option value="severity">Sort: Highest Severity</option>
+        </select>
+      </div>
+    </div>
+    <div id="reportsFeed" class="feed-grid"></div>
+  </section>
 </div>
 </div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <!-- Floating Civic AI Helper -->
 <button type="button" class="ai-fab" id="aiToggleBtn">✨ Ask Civic AI</button>
@@ -279,6 +389,15 @@ body{display:block}
         });
     }
 
+    var toastTimer = null;
+    function showToast(msg, isError) {
+        var el = document.getElementById("toast");
+        el.textContent = msg;
+        el.className = "toast show" + (isError ? " err" : "");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.className = "toast"; }, 3200);
+    }
+
     var STATUS_COLORS = {
         "Reported": "#E8833A",
         "Acknowledged": "#2563eb",
@@ -286,6 +405,23 @@ body{display:block}
         "Resolved": "#15803d"
     };
     var STATUS_TEXT = { "Reported": "#fb923c", "Acknowledged": "#60a5fa", "In Progress": "#a78bfa", "Resolved": "#34d399" };
+    var SEV_RANK = { "High": 3, "Medium": 2, "Low": 1 };
+
+    function upvoteCount(rep) {
+        if (typeof rep.upvotes === "number") return rep.upvotes;
+        return Array.isArray(rep.upvotedBy) ? rep.upvotedBy.length : 0;
+    }
+
+    function hasUserUpvoted(rep) {
+        return Array.isArray(rep.upvotedBy) && rep.upvotedBy.indexOf(currentUser) !== -1;
+    }
+
+    function formatDate(iso) {
+        if (!iso) return "";
+        var d = new Date(iso);
+        if (isNaN(d.getTime())) return "";
+        return d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+    }
 
     // For a Resolved report: the photo the admin took at the spot when it was fixed
     function afterPopupHtml(rep, reportLoc) {
@@ -298,6 +434,28 @@ body{display:block}
         }
         return '<div class="after-l">' + (rep.status === "Resolved" ? "Resolved - photo of the fix" : "After photo") + '</div>' +
                '<img src="' + esc(rep.afterPhoto) + '" alt="Photo of the fixed issue">' + line;
+    }
+
+    function buildPopupHtml(report) {
+        var loc = report.location || {};
+        var mine = report.reportedBy === currentUser ? " (you)" : "";
+        var count = upvoteCount(report);
+        var voted = hasUserUpvoted(report);
+
+        return '<div class="popup">' +
+            (report.photo ? '<img src="' + esc(report.photo) + '" alt="Issue photo">' : "") +
+            "<b>" + esc(report.title) + "</b><br>" +
+            esc(report.category) + "<br>" +
+            '<span class="status" style="color:' + (STATUS_TEXT[report.status] || "#e7eef6") + '">' + esc(report.status) + "</span><br>" +
+            "<small>" + esc(loc.address || "") + "</small><br>" +
+            (loc.source === "camera" ? "<small>&#128247; Photo taken in the app with GPS</small><br>" : "") +
+            (loc.source === "photo" ? "<small>&#128205; Location from the photo's GPS tag</small><br>" : "") +
+            "<small>Reported by " + esc(report.reportedBy) + mine + "</small>" +
+            afterPopupHtml(report, loc) +
+            '<button type="button" class="popup-upvote' + (voted ? " voted" : "") + '" data-upvote-id="' + esc(report.id) + '">' +
+            (voted ? "▲ Upvoted (" + count + ")" : "▲ Upvote Issue (" + count + ")") +
+            "</button>" +
+            "</div>";
     }
 
     function makeIcon(color) {
@@ -319,16 +477,197 @@ body{display:block}
     }).addTo(map);
 
     var layers = {};
+    var activeStatuses = new Set(Object.keys(STATUS_COLORS));
     Object.keys(STATUS_COLORS).forEach(function (s) { layers[s] = L.layerGroup().addTo(map); });
+
+    var allReports = [];
+    var reportsById = {};
 
     document.querySelectorAll(".lg").forEach(function (btn) {
         btn.addEventListener("click", function () {
-            var g = layers[btn.dataset.status];
-            if (map.hasLayer(g)) { map.removeLayer(g); btn.classList.add("off"); }
-            else { map.addLayer(g); btn.classList.remove("off"); }
+            var s = btn.dataset.status;
+            var g = layers[s];
+            if (map.hasLayer(g)) {
+                map.removeLayer(g);
+                btn.classList.add("off");
+                activeStatuses.delete(s);
+            } else {
+                map.addLayer(g);
+                btn.classList.remove("off");
+                activeStatuses.add(s);
+            }
+            renderFeed();
         });
     });
 
+    // ---------- Upvote Handler (shared by Map Popups + Cards below) ----------
+    async function toggleUpvote(reportId, triggerBtn) {
+        var rep = reportsById[reportId];
+        if (!rep) return;
+
+        var matchingBtns = document.querySelectorAll('[data-upvote-id="' + CSS.escape(reportId) + '"]');
+        matchingBtns.forEach(function (b) { b.disabled = true; });
+
+        try {
+            var res = await fetch("/api/reports/" + encodeURIComponent(reportId) + "/upvote", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: "Bearer " + token
+                }
+            });
+
+            var text = await res.text();
+            var data = {};
+            try { data = JSON.parse(text); } catch (e) {}
+
+            if (!res.ok) {
+                throw new Error(data.message || "Upvote failed (HTTP " + res.status + "). Restart server.js if you just updated routes/reports.js.");
+            }
+
+            rep.upvotes = data.upvotes;
+            if (!Array.isArray(rep.upvotedBy)) rep.upvotedBy = [];
+            if (data.upvoted && rep.upvotedBy.indexOf(currentUser) === -1) rep.upvotedBy.push(currentUser);
+            if (!data.upvoted) rep.upvotedBy = rep.upvotedBy.filter(function (u) { return u !== currentUser; });
+
+            if (rep._marker) {
+                rep._marker.setPopupContent(buildPopupHtml(rep));
+                if (rep._marker.isPopupOpen()) bindPopupUpvote(rep._marker);
+            }
+
+            renderFeed();
+            showToast(data.upvoted ? "Upvoted! (" + data.upvotes + " total)" : "Upvote removed (" + data.upvotes + " total)", false);
+        } catch (err) {
+            console.error("Upvote error:", err);
+            showToast(err.message || "Could not upvote", true);
+            matchingBtns.forEach(function (b) { b.disabled = false; });
+        }
+    }
+
+    // Bind directly to the popup DOM element so Leaflet never blocks the click
+    function bindPopupUpvote(marker) {
+        var popup = marker.getPopup();
+        var el = popup && popup.getElement();
+        if (!el) return;
+        var btn = el.querySelector("[data-upvote-id]");
+        if (!btn) return;
+        btn.onclick = function (ev) {
+            L.DomEvent.stopPropagation(ev);
+            ev.preventDefault();
+            toggleUpvote(btn.getAttribute("data-upvote-id"), btn);
+        };
+    }
+
+    // ---------- Community Reports Feed Rendering ----------
+    var feedEl = document.getElementById("reportsFeed");
+    var searchEl = document.getElementById("feedSearch");
+    var catEl = document.getElementById("feedCategory");
+    var sortEl = document.getElementById("feedSort");
+
+    function renderFeed() {
+        var q = searchEl.value.trim().toLowerCase();
+        var cat = catEl.value;
+        var sortBy = sortEl.value;
+
+        var list = allReports.filter(function (r) {
+            if (!activeStatuses.has(r.status)) return false;
+            if (cat !== "all" && r.category !== cat) return false;
+            if (q) {
+                var hay = [r.title, r.description, r.category, r.reportedBy, r.location && r.location.address]
+                    .filter(Boolean).join(" ").toLowerCase();
+                if (hay.indexOf(q) === -1) return false;
+            }
+            return true;
+        });
+
+        list.sort(function (a, b) {
+            if (sortBy === "upvotes") {
+                var diff = upvoteCount(b) - upvoteCount(a);
+                return diff !== 0 ? diff : new Date(b.createdAt) - new Date(a.createdAt);
+            }
+            if (sortBy === "severity") {
+                var sDiff = (SEV_RANK[b.severity] || 0) - (SEV_RANK[a.severity] || 0);
+                return sDiff !== 0 ? sDiff : upvoteCount(b) - upvoteCount(a);
+            }
+            return new Date(b.createdAt) - new Date(a.createdAt);
+        });
+
+        if (list.length === 0) {
+            feedEl.innerHTML = '<div class="feed-empty" style="grid-column:1/-1">No community reports match your current filters.</div>';
+            return;
+        }
+
+        feedEl.innerHTML = list.map(function (r) {
+            var loc = r.location || {};
+            var hasPin = loc.lat != null && loc.lng != null;
+            var count = upvoteCount(r);
+            var voted = hasUserUpvoted(r);
+            var mine = r.reportedBy === currentUser ? " (you)" : "";
+            var sColor = STATUS_TEXT[r.status] || "#e7eef6";
+            var mediaClass = r.afterPhoto ? "rcard-media split" : "rcard-media";
+
+            return '<article class="rcard">' +
+                '<div class="' + mediaClass + '">' +
+                    (r.photo ? '<img src="' + esc(r.photo) + '" alt="Issue photo" loading="lazy">' : "") +
+                    (r.afterPhoto ? '<img src="' + esc(r.afterPhoto) + '" alt="Fix photo" loading="lazy">' : "") +
+                    '<div class="rcard-badges">' +
+                        '<span class="pill" style="color:' + sColor + ';border-color:' + sColor + '66">' + esc(r.status) + '</span>' +
+                        '<span class="pill sev-' + esc(r.severity || "Medium") + '">' + esc(r.severity || "Medium") + '</span>' +
+                    '</div>' +
+                    (r.afterPhoto ? '<span class="after-tag">Before / After</span>' : "") +
+                '</div>' +
+                '<div class="rcard-body">' +
+                    '<div class="rcard-cat">' + esc(r.category) + '</div>' +
+                    '<div class="rcard-title">' + esc(r.title) + '</div>' +
+                    '<div class="rcard-desc">' + esc(r.description) + '</div>' +
+                    '<div class="rcard-meta">' +
+                        '<span>&#128205; ' + esc(loc.address || "No address") + '</span>' +
+                        '<span>By ' + esc(r.reportedBy) + mine + (r.createdAt ? " · " + formatDate(r.createdAt) : "") + '</span>' +
+                    '</div>' +
+                '</div>' +
+                '<div class="rcard-foot">' +
+                    '<button type="button" class="card-upvote' + (voted ? " voted" : "") + '" data-upvote-id="' + esc(r.id) + '">' +
+                        (voted ? "▲ Upvoted · " + count : "▲ Upvote · " + count) +
+                    '</button>' +
+                    '<button type="button" class="card-loc" data-locate-id="' + esc(r.id) + '"' + (hasPin ? "" : " disabled") + '>Map &#8599;</button>' +
+                '</div>' +
+            '</article>';
+        }).join("");
+    }
+
+    searchEl.addEventListener("input", renderFeed);
+    catEl.addEventListener("change", renderFeed);
+    sortEl.addEventListener("change", renderFeed);
+
+    feedEl.addEventListener("click", function (e) {
+        var upBtn = e.target.closest("[data-upvote-id]");
+        if (upBtn) {
+            toggleUpvote(upBtn.getAttribute("data-upvote-id"), upBtn);
+            return;
+        }
+        var locBtn = e.target.closest("[data-locate-id]");
+        if (locBtn) {
+            var rep = reportsById[locBtn.getAttribute("data-locate-id")];
+            if (!rep || !rep._marker) return;
+            var loc = rep.location || {};
+            if (loc.lat == null || loc.lng == null) return;
+
+            // Ensure that status layer is visible
+            if (!activeStatuses.has(rep.status)) {
+                activeStatuses.add(rep.status);
+                map.addLayer(layers[rep.status]);
+                var lgBtn = document.querySelector('.lg[data-status="' + rep.status + '"]');
+                if (lgBtn) lgBtn.classList.remove("off");
+                renderFeed();
+            }
+
+            document.getElementById("map").scrollIntoView({ behavior: "smooth", block: "center" });
+            map.setView([loc.lat, loc.lng], 17, { animate: true });
+            setTimeout(function () { rep._marker.openPopup(); }, 250);
+        }
+    });
+
+    // ---------- Fetch All Reports ----------
     fetch("/api/reports", { headers: { Authorization: "Bearer " + token } })
         .then(function (response) {
             if (response.status === 401) {
@@ -340,12 +679,14 @@ body{display:block}
             return response.json();
         })
         .then(function (reports) {
+            allReports = Array.isArray(reports) ? reports : [];
             var positions = [];
             var skipped = 0;
             var counts = { "Reported": 0, "Acknowledged": 0, "In Progress": 0, "Resolved": 0 };
 
-            for (var i = 0; i < reports.length; i++) {
-                var report = reports[i];
+            for (var i = 0; i < allReports.length; i++) {
+                var report = allReports[i];
+                reportsById[report.id] = report;
                 var loc = report.location || {};
                 if (counts[report.status] != null) counts[report.status]++;
 
@@ -354,39 +695,30 @@ body{display:block}
                 var marker = L.marker([loc.lat, loc.lng], {
                     icon: makeIcon(STATUS_COLORS[report.status] || "#E8833A")
                 }).addTo(layers[report.status] || layers["Reported"]);
+
+                report._marker = marker;
                 positions.push([loc.lat, loc.lng]);
 
-                var mine = report.reportedBy === currentUser ? " (you)" : "";
-
-                marker.bindPopup(
-                    '<div class="popup">' +
-                    (report.photo ? '<img src="' + esc(report.photo) + '" alt="Issue photo">' : "") +
-                    "<b>" + esc(report.title) + "</b><br>" +
-                    esc(report.category) + "<br>" +
-                    '<span class="status" style="color:' + (STATUS_TEXT[report.status] || "#e7eef6") + '">' + esc(report.status) + "</span><br>" +
-                    "<small>" + esc((report.location && report.location.address) || "") + "</small><br>" +
-                    (loc.source === "camera" ? "<small>&#128247; Photo taken in the app with GPS</small><br>" : "") +
-                    (loc.source === "photo" ? "<small>&#128205; Location from the photo's GPS tag</small><br>" : "") +
-                    "<small>Reported by " + esc(report.reportedBy) + mine + "</small>" +
-                    afterPopupHtml(report, loc) +
-                    "</div>"
-                );
+                marker.bindPopup(buildPopupHtml(report));
+                marker.on("popupopen", function () { bindPopupUpvote(this); });
             }
 
             if (positions.length > 0) {
                 map.fitBounds(positions, { padding: [40, 40], maxZoom: 16 });
             }
 
-            document.getElementById("statTotal").textContent = reports.length;
+            document.getElementById("statTotal").textContent = allReports.length;
             document.getElementById("statDone").textContent = counts["Resolved"];
-            document.getElementById("statOpen").textContent = reports.length - counts["Resolved"];
+            document.getElementById("statOpen").textContent = allReports.length - counts["Resolved"];
             Object.keys(counts).forEach(function (s) { document.getElementById("c-" + s).textContent = counts[s]; });
 
-            var text = reports.length + (reports.length === 1 ? " issue" : " issues") + " reported by the community";
+            var text = allReports.length + (allReports.length === 1 ? " issue" : " issues") + " reported by the community";
             if (skipped > 0) text += " (" + skipped + " without a map pin not shown)";
-            document.getElementById("subtitle").textContent = reports.length === 0
+            document.getElementById("subtitle").textContent = allReports.length === 0
                 ? "No issues reported yet. Be the first - tap \"+ Add Issue\"."
                 : text;
+
+            renderFeed();
         })
         .catch(function (error) {
             console.error("Could not load reports:", error);

@@ -141,7 +141,8 @@ body{display:block}
 .shell{display:flex;min-height:100vh}
 .sidebar{width:280px;flex-shrink:0;position:sticky;top:0;height:100vh;padding:26px 16px 20px;display:flex;flex-direction:column;gap:6px;
   background:rgba(6,14,26,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-right:1px solid var(--line);z-index:30}
-.sidebar .brand-logo{height:78px;max-width:245px}.sidebar .brand{margin:0 8px 26px}
+.sidebar .brand{display:flex;align-items:center;margin:0 8px 26px;max-width:calc(100% - 16px)}
+.sidebar .brand-logo{display:block;width:auto;max-width:100%;height:78px;object-fit:contain;object-position:left center}
 .nav-label{margin:0 10px 8px}
 .sidebar nav{display:flex;flex-direction:column;gap:4px}
 .sidebar nav a{position:relative;display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:10px;color:var(--muted);
@@ -229,6 +230,8 @@ a.bar-row:hover span{color:#fff}
 .chip.High{color:var(--danger);border-color:rgba(248,113,113,.4)}
 .chip.Medium{color:var(--s-reported);border-color:rgba(251,191,36,.4)}
 .chip.Low{color:var(--teal);border-color:rgba(45,212,191,.4)}
+.upvotes{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:12px;padding:3px 9px;border-radius:99px;border:1px solid var(--line2);color:var(--muted);white-space:nowrap}
+.upvotes.hot{color:var(--teal);border-color:rgba(45,212,191,.4);background:rgba(45,212,191,.1)}
 .empty{text-align:center;padding:34px 10px;color:var(--muted);font-size:.92rem}
 
 /* filter bar + chips + table */
@@ -308,7 +311,6 @@ td.id{font-family:var(--mono);font-size:12px;color:var(--muted)}
 @media(max-width:520px){.imgs{grid-template-columns:1fr}}
 .grid2>*,.grid3>*{min-width:0}
 
-
 @media(max-width:600px){.brand-logo{height:78px;max-width:min(390px,72vw)}}
 </style>
 <script>
@@ -317,7 +319,6 @@ td.id{font-family:var(--mono);font-size:12px;color:var(--muted)}
   root.classList.add('js');
   var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // cursor light for the background contour lines (very subtle)
   if(!reduce){
     var raf=0,px=-400,py=-400;
     addEventListener('pointermove',function(e){
@@ -328,7 +329,6 @@ td.id{font-family:var(--mono);font-size:12px;color:var(--muted)}
     },{passive:true});
   }
 
-  // fade-up on scroll
   var io=null;
   function reveal(scope){
     var els=(scope||document).querySelectorAll('[data-reveal]:not(.in)');
@@ -339,7 +339,6 @@ td.id{font-family:var(--mono);font-size:12px;color:var(--muted)}
     els.forEach(function(e){io.observe(e)});
   }
 
-  // numbers count up once
   function countUp(scope){
     (scope||document).querySelectorAll('[data-count]:not([data-done])').forEach(function(el){
       el.setAttribute('data-done','1');
@@ -357,17 +356,18 @@ td.id{font-family:var(--mono);font-size:12px;color:var(--muted)}
   window.CS={reveal:reveal,countUp:countUp};
   document.addEventListener('DOMContentLoaded',function(){reveal();countUp();});
 })();
-
 </script>
 <script src="exif-gps.js"></script>
 <script src="geocam.js"></script>
-  <link rel="icon" type="image/png" href="/civicsnap-mark.png">
 </head>
 <body>
 <div class="topo"></div><div class="topo-lit"></div><div class="glow"></div>
 <div class="page shell">
 <aside class="sidebar" id="sidebar">
-  <a class="brand" href="admin_dashboard.html"><img class="brand-logo" src="civicsnap-logo.png" alt="CivicSnap"></a>
+  <a class="brand" href="admin_dashboard.html">
+    <img class="brand-logo" src="civicsnap-mark.png" alt="CivicSnap"
+         onerror="if(!this.dataset.f){this.dataset.f=1;this.src='/civicsnap-mark.png';}else{this.replaceWith(Object.assign(document.createElement('span'),{className:'mark'}),document.createTextNode('CivicSnap'));}">
+  </a>
   <div class="eyebrow nav-label">Console</div>
   <nav>
     <a href="admin_dashboard.html"><i>01</i>Overview</a>
@@ -375,7 +375,7 @@ td.id{font-family:var(--mono);font-size:12px;color:var(--muted)}
     <a href="admin_categories.html"><i>03</i>Categories</a>
     <a href="admin_analytics.html"><i>04</i>Analytics</a>
     <a href="admin_team.html"><i>05</i>Admins</a>
-    </nav>
+  </nav>
   <div class="me">
     <span>Signed in as</span><b id="adminName">Admin</b>
     <button class="btn small ghost" id="logoutBtn">Log out</button>
@@ -397,6 +397,7 @@ td.id{font-family:var(--mono);font-size:12px;color:var(--muted)}
     <select id="fCat" aria-label="Filter by category"></select>
     <select id="fSort" aria-label="Sort reports">
       <option value="new">Newest first</option>
+      <option value="upvotes">Most upvoted</option>
       <option value="old">Oldest first</option>
       <option value="sev">Highest severity</option>
       <option value="status">By status</option>
@@ -404,7 +405,7 @@ td.id{font-family:var(--mono);font-size:12px;color:var(--muted)}
   </div>
   <div class="table-wrap">
     <table>
-      <thead><tr><th>ID</th><th>Issue</th><th>Location</th><th>Date</th><th>Status</th><th>Action</th></tr></thead>
+      <thead><tr><th>ID</th><th>Issue</th><th>Location</th><th>Upvotes</th><th>Date</th><th>Status</th><th>Action</th></tr></thead>
       <tbody id="rows"></tbody>
     </table>
   </div>
@@ -471,6 +472,24 @@ const adminToken = localStorage.getItem('adminToken');
 if (CONFIG.REQUIRE_ADMIN_LOGIN && (!adminToken || !localStorage.getItem('adminUser'))) {
   window.location.href = CONFIG.LOGIN_PAGE;
 }
+function getAdminName(){
+  const raw = localStorage.getItem('adminUser');
+  if (!raw) return "Admin";
+  try {
+    const parsed = JSON.parse(raw);
+    if (typeof parsed === "string") {
+      const clean = parsed.trim() || "Admin";
+      localStorage.setItem('adminUser', clean);
+      return clean;
+    }
+    if (parsed && typeof parsed === "object") {
+      const clean = parsed.name || parsed.username || parsed.email || "Admin";
+      localStorage.setItem('adminUser', clean);
+      return clean;
+    }
+  } catch (e) {}
+  return raw;
+}
 function authHeaders(extra){ return Object.assign({ Authorization: 'Bearer ' + adminToken }, extra || {}); }
 function sessionExpired(res){
   if (res.status !== 401) return false;
@@ -484,14 +503,15 @@ const STATUSES = ["Reported","Acknowledged","In Progress","Resolved"];
 const ICONS = {"Road & Potholes":"🛣️","Waste Management":"🗑️","Drainage & Sanitation":"🚰","Street Lighting":"💡","Public Infrastructure":"🏗️","Water-related Issues":"💧","Other":"📌"};
 const STATUS_COLORS = {"Reported":"#fbbf24","Acknowledged":"#38bdf8","In Progress":"#a78bfa","Resolved":"#34d399"};
 
-// ---- Talks to the backend (same endpoints as before) --------------------
+// ---- Talks to the backend -----------------------------------------------
 const Store = {
   async getAll(){
     if (CONFIG.USE_BACKEND){
       const res = await fetch(`${CONFIG.API_BASE}/reports`, { headers: authHeaders() });
       if (sessionExpired(res)) return [];
       if (!res.ok) throw new Error("Could not load reports");
-      return res.json();
+      const data = await res.json();
+      return Array.isArray(data) ? data : (data.reports || []);
     }
     return JSON.parse(localStorage.getItem(CONFIG.REPORTS_KEY) || "[]");
   },
@@ -524,7 +544,7 @@ const Store = {
   }
 };
 
-// ---- small helpers ------------------------------------------------------
+// ---- Small helpers ------------------------------------------------------
 const $ = id => document.getElementById(id);
 const cls = s => String(s).replace(/\s/g, "");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -533,7 +553,14 @@ const addr = r => (r.location && r.location.address) || "Location not provided";
 const fmtDate = d => d ? new Date(d).toLocaleDateString("en-IN", { day:"2-digit", month:"short", year:"numeric" }) : "-";
 const ageDays = r => r.createdAt ? Math.max(0, Math.floor((Date.now() - new Date(r.createdAt)) / 864e5)) : 0;
 const sevWeight = r => ({High:3, Medium:2, Low:1}[r.severity] || 0);
-function toast(msg){ const t = $("toast"); t.textContent = msg; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 2400); }
+const upvotesOf = r => {
+  if (typeof r.upvotes === "number") return r.upvotes;
+  if (typeof r.upvoteCount === "number") return r.upvoteCount;
+  if (Array.isArray(r.upvotedBy)) return r.upvotedBy.length;
+  if (Array.isArray(r.upvotes)) return r.upvotes.length;
+  return Number(r.upvotes) || 0;
+};
+function toast(msg){ const t = $("toast"); t.textContent = msg; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 2600); }
 function fillSelect(el, items, allLabel){
   el.innerHTML = (allLabel ? `<option value="">${allLabel}</option>` : "") + items.map(i => `<option>${i}</option>`).join("");
 }
@@ -550,15 +577,15 @@ async function loadReports(){
   return reports;
 }
 
-// ---- shell wiring (sidebar, logout) ------------------------------------
-$("adminName").textContent = localStorage.getItem('adminUser') || "Admin";
+// ---- Shell wiring (sidebar, logout) ------------------------------------
+$("adminName").textContent = getAdminName();
 $("logoutBtn").addEventListener("click", () => {
   localStorage.removeItem('adminUser'); localStorage.removeItem('adminToken');
   window.location.href = CONFIG.LOGIN_PAGE;
 });
 $("menuBtn").addEventListener("click", () => $("sidebar").classList.toggle("open"));
 
-// ---- charts (plain SVG, no libraries) ----------------------------------
+// ---- Charts -------------------------------------------------------------
 function trendChart(el, days){
   const today = new Date(); today.setHours(0,0,0,0);
   const b = [];
@@ -622,8 +649,7 @@ function animateBars(scope){
   requestAnimationFrame(() => (scope || document).querySelectorAll(".bar i[data-w]").forEach(i => { i.style.width = i.dataset.w + "%"; }));
 }
 
-
-let currentId = null, pendingAfter = null, pendingAfterGps = null, statusFilter = qs.get("status") || "";
+let currentId = null, pendingAfter = null, pendingAfterGps = null, afterGeoInvalid = false, statusFilter = qs.get("status") || "";
 
 function renderChips(){
   const all = [["", `All · ${reports.length}`]].concat(STATUSES.map(s => [s, `${s} · ${countBy(s)}`]));
@@ -641,8 +667,9 @@ function filtered(){
     (`${r.title} ${addr(r)} ${r.id}`).toLowerCase().includes(q));
   const t = r => new Date(r.createdAt || 0).getTime();
   if (sort === "new") list.sort((a, b) => t(b) - t(a));
+  if (sort === "upvotes") list.sort((a, b) => upvotesOf(b) - upvotesOf(a) || t(b) - t(a));
   if (sort === "old") list.sort((a, b) => t(a) - t(b));
-  if (sort === "sev") list.sort((a, b) => sevWeight(b) - sevWeight(a) || t(b) - t(a));
+  if (sort === "sev") list.sort((a, b) => sevWeight(b) - sevWeight(a) || upvotesOf(b) - upvotesOf(a) || t(b) - t(a));
   if (sort === "status") list.sort((a, b) => STATUSES.indexOf(a.status) - STATUSES.indexOf(b.status));
   return list;
 }
@@ -650,29 +677,33 @@ function filtered(){
 function renderTable(){
   const list = filtered();
   if (!reports.length){
-    $("rows").innerHTML = `<tr><td colspan="6" class="empty">No reports yet. Reports submitted by citizens will appear here.</td></tr>`;
+    $("rows").innerHTML = `<tr><td colspan="7" class="empty">No reports yet. Reports submitted by citizens will appear here.</td></tr>`;
     $("countLine").textContent = ""; return;
   }
-  $("rows").innerHTML = list.length ? list.map(r => `
+  $("rows").innerHTML = list.length ? list.map(r => {
+    const up = upvotesOf(r);
+    return `
     <tr>
       <td class="id">${esc(r.id)}</td>
       <td><div class="cell-issue">
         ${r.photo ? `<img class="thumb" src="${esc(r.photo)}" alt="">` : `<span class="thumb">${ICONS[r.category] || "📌"}</span>`}
         <div>${esc(r.title)}<small>${esc(r.category)}${r.severity ? ` · ${esc(r.severity)}` : ""}</small></div></div></td>
       <td>${esc(addr(r))}</td>
+      <td><span class="upvotes${up ? " hot" : ""}" title="${up} citizen upvote${up === 1 ? "" : "s"}">▲ ${up}</span></td>
       <td>${fmtDate(r.createdAt)}</td>
       <td>${badge(r.status)}</td>
       <td><button class="btn small" data-id="${esc(r.id)}">View</button></td>
-    </tr>`).join("")
-    : `<tr><td colspan="6" class="empty">No reports match your filters. Clear the search or choose another category.</td></tr>`;
+    </tr>`;
+  }).join("")
+    : `<tr><td colspan="7" class="empty">No reports match your filters. Clear the search or choose another category.</td></tr>`;
   $("countLine").textContent = `SHOWING ${list.length} OF ${reports.length}`;
 }
 
 function exportCsv(){
   const list = filtered();
   const cell = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
-  const head = ["ID","Title","Category","Status","Severity","Reported by","Address","Lat","Lng","Created","Admin note"];
-  const rows = list.map(r => [r.id, r.title, r.category, r.status, r.severity, r.reportedBy, addr(r), r.location && r.location.lat, r.location && r.location.lng, r.createdAt, r.adminNote].map(cell).join(","));
+  const head = ["ID","Title","Category","Status","Severity","Upvotes","Reported by","Address","Lat","Lng","Created","Admin note"];
+  const rows = list.map(r => [r.id, r.title, r.category, r.status, r.severity, upvotesOf(r), r.reportedBy, addr(r), r.location && r.location.lat, r.location && r.location.lng, r.createdAt, r.adminNote].map(cell).join(","));
   const blob = new Blob([head.map(cell).join(",") + "\n" + rows.join("\n")], { type: "text/csv" });
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "civicsnap-reports.csv"; a.click();
   URL.revokeObjectURL(a.href); toast(`Exported ${list.length} reports`);
@@ -680,14 +711,14 @@ function exportCsv(){
 
 function openModal(id){
   const r = reports.find(x => x.id === id); if (!r) return;
-  currentId = id; pendingAfter = r.afterPhoto || null;
+  currentId = id; pendingAfter = r.afterPhoto || null; afterGeoInvalid = false;
   afterCam.close(); setNote("", "");
-  // GPS of the saved "after" photo: stored by the server, or (older reports) read from the photo itself
   pendingAfterGps = (r.afterLocation && r.afterLocation.lat != null && r.afterLocation.lng != null)
     ? { lat: r.afterLocation.lat, lng: r.afterLocation.lng }
     : (r.afterPhoto ? GeoCam.dataUrlGps(r.afterPhoto) : null);
+  const up = upvotesOf(r);
   $("mTitle").textContent = r.title;
-  $("mMeta").textContent = `${r.id} • Reported by ${r.reportedBy || "Unknown"} on ${fmtDate(r.createdAt)} • ${addr(r)}${r.severity ? " • " + r.severity + " severity" : ""}`;
+  $("mMeta").textContent = `${r.id} • Reported by ${r.reportedBy || "Unknown"} on ${fmtDate(r.createdAt)} • ${addr(r)}${r.severity ? " • " + r.severity + " severity" : ""} • ▲ ${up} upvote${up === 1 ? "" : "s"}`;
   $("mDesc").textContent = r.description || "No description provided.";
   const loc = r.location || {};
   const pinFrom = { camera: "photo taken live in the app, with the device GPS", photo: "pin read from the photo's GPS tag", gps: "pin from the citizen's device GPS", map: "pin placed on the map by hand" }[loc.source] || "";
@@ -698,7 +729,7 @@ function openModal(id){
   fillSelect($("mCat"), CATEGORIES); $("mCat").value = r.category;
   $("mNote").value = r.adminNote || "";
   $("beforeBox").innerHTML = r.photo ? `<img src="${esc(r.photo)}" alt="Before">` : "No photo submitted";
-  showAfter(); renderSteps(r.status);
+  showAfter(); renderSteps(r.status); updateResolveNote();
   $("overlay").classList.add("open");
 }
 function renderSteps(status){
@@ -720,10 +751,14 @@ function showAfter(){
   el.className = "geo-line " + (far ? "warn" : "ok");
   el.textContent = (far ? "⚠ " : "✔ ") + text + (far ? " (far from the report location)" : "");
 }
-function closeModal(){ afterCam.close(); $("overlay").classList.remove("open"); $("afterFile").value = ""; }
+function closeModal(){
+  afterGeoInvalid = false;
+  afterCam.close();
+  $("overlay").classList.remove("open");
+  $("afterFile").value = "";
+}
 
-// ---- "Resolved needs a geotagged photo" -------------------------------------
-// The rule applies when a report is being moved TO Resolved. The server enforces it too.
+// ---- "Resolved needs a geotagged photo" ----------------------------------
 function needsResolvePhoto(r){
   return $("mStatus").value === "Resolved" && r.status !== "Resolved" && !(pendingAfter && pendingAfterGps);
 }
@@ -734,12 +769,19 @@ function setNote(text, kind){
 }
 function updateResolveNote(){
   const r = reports.find(x => x.id === currentId); if (!r) return;
-  if (needsResolvePhoto(r)) setNote("To mark this report Resolved, take a photo of the fixed issue with the camera button. The GPS location is added to the photo automatically.", "need");
+  if (afterGeoInvalid) {
+    $("saveBtn").disabled = true;
+    setNote("This photo has no GPS geotag. You cannot submit it—use the camera button or upload a geotagged photo.", "need");
+    return;
+  }
+  const blocked = needsResolvePhoto(r);
+  $("saveBtn").disabled = blocked;
+  if (blocked) setNote("To mark this report Resolved, take a photo of the fixed issue with the camera button. The GPS location is added to the photo automatically.", "need");
   else if ($("mStatus").value === "Resolved" && r.status !== "Resolved") setNote("Photo ready. Saving will mark this report Resolved, and the citizen will see this photo.", "ready");
   else setNote("", "");
 }
 
-// ---- Live camera for the "after" photo (GPS is required) ----------------------
+// ---- Live camera for the "after" photo (GPS is required) -----------------
 const afterCam = GeoCam.create({
   host: $("afterCamHost"),
   requireGps: true,
@@ -747,6 +789,7 @@ const afterCam = GeoCam.create({
   maxSize: 1280,
   onError: msg => { setNote(msg, "need"); toast(msg); },
   onCapture: r => {
+    afterGeoInvalid = false;
     pendingAfter = r.dataUrl;
     pendingAfterGps = { lat: r.lat, lng: r.lng };
     showAfter(); updateResolveNote();
@@ -755,7 +798,6 @@ const afterCam = GeoCam.create({
 });
 $("afterCamBtn").addEventListener("click", () => {
   setNote("", "");
-  // once the camera is open, scroll it into view so the Capture button is visible
   afterCam.open().then(opened => { if (opened) $("afterCamHost").scrollIntoView({ behavior: "smooth", block: "nearest" }); });
 });
 
@@ -763,6 +805,7 @@ async function refresh(){ await loadReports(); renderChips(); renderTable(); }
 
 async function saveReport(){
   const r = reports.find(x => x.id === currentId); if (!r) return;
+  if (afterGeoInvalid) { updateResolveNote(); toast("Photo has no GPS geotag — cannot submit"); return; }
   if (needsResolvePhoto(r)) { updateResolveNote(); toast("Add a photo taken with the camera (with GPS) before resolving"); return; }
   const updated = { ...r, status: $("mStatus").value, category: $("mCat").value, adminNote: $("mNote").value, afterPhoto: pendingAfter };
   try { await Store.update(updated); closeModal(); await refresh(); toast(`${updated.id} updated to ${updated.status}`); }
@@ -776,19 +819,43 @@ async function deleteReport(){
 
 $("rows").addEventListener("click", e => { const b = e.target.closest("button[data-id]"); if (b) openModal(b.dataset.id); });
 $("mStatus").addEventListener("change", e => { renderSteps(e.target.value); updateResolveNote(); });
-// Fallback to the camera: an uploaded photo is accepted ONLY if it already carries a GPS tag
+
+// Fallback upload: accepted ONLY if the image already carries a GPS EXIF tag
 $("afterFile").addEventListener("change", async e => {
   const f = e.target.files[0]; if (!f) return;
-  if (!f.type.startsWith("image/") || f.size > 15 * 1024 * 1024) { setNote("Choose an image under 15 MB.", "need"); e.target.value = ""; return; }
+  if (!f.type.startsWith("image/") || f.size > 15 * 1024 * 1024) {
+    afterGeoInvalid = true;
+    $("saveBtn").disabled = true;
+    setNote("Choose an image under 15 MB.", "need");
+    toast("Choose an image under 15 MB.");
+    e.target.value = "";
+    return;
+  }
   const gps = await GeoCam.readPhotoGps(f);
-  if (!gps) { setNote("That photo has no GPS location, so it cannot be used as proof. Use the camera button instead.", "need"); e.target.value = ""; return; }
+  if (!gps) {
+    afterGeoInvalid = true;
+    e.target.value = "";
+    const geoEl = $("afterGeo");
+    geoEl.className = "geo-line warn";
+    geoEl.textContent = "✖ No GPS geotag found in this photo. Please upload a geotagged image or use the camera button.";
+    updateResolveNote();
+    toast("Photo has no GPS geotag — cannot submit");
+    return;
+  }
   try {
-    const small = await GeoCam.shrinkFile(f, 1280);              // shrinking erases the tag...
-    pendingAfter = GeoCam.attachGps(small, gps.lat, gps.lng);     // ...so write it back into the smaller copy
+    const small = await GeoCam.shrinkFile(f, 1280);
+    pendingAfter = GeoCam.attachGps(small, gps.lat, gps.lng);
     pendingAfterGps = gps;
+    afterGeoInvalid = false;
     showAfter(); updateResolveNote();
-  } catch (err) { setNote("Could not read that photo. Try another one.", "need"); }
+  } catch (err) {
+    afterGeoInvalid = true;
+    $("saveBtn").disabled = true;
+    setNote("Could not read that photo. Try another one.", "need");
+    toast("Could not read that photo.");
+  }
 });
+
 $("saveBtn").addEventListener("click", saveReport);
 $("deleteBtn").addEventListener("click", deleteReport);
 $("cancelBtn").addEventListener("click", closeModal);
@@ -804,7 +871,6 @@ if (qs.get("category")) $("fCat").value = qs.get("category");
   await refresh();
   if (qs.get("id")) openModal(qs.get("id"));
 })();
-
 </script>
 </body>
 </html>

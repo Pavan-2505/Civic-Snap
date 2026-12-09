@@ -76,10 +76,6 @@ a{color:inherit}
 
 .brand{display:inline-flex;align-items:center;gap:10px;font-family:var(--display);font-weight:700;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;font-size:1.15rem}
 .brand-logo{display:block;width:auto;height:104px;max-width:520px;object-fit:contain;flex:0 0 auto}
-.mark{width:18px;height:18px;border:1.5px solid var(--teal);border-radius:50%;position:relative;flex-shrink:0}
-.mark::before,.mark::after{content:"";position:absolute;background:var(--teal)}
-.mark::before{left:50%;top:-4px;bottom:-4px;width:1.5px;transform:translateX(-50%)}
-.mark::after{top:50%;left:-4px;right:-4px;height:1.5px;transform:translateY(-50%)}
 
 label{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:16px 0 7px;font-weight:500}
 input[type=text],input[type=password],input[type=search],select,textarea{
@@ -141,10 +137,10 @@ textarea{resize:vertical}
 .location-suggestion:hover,.location-suggestion:focus{background:rgba(45,212,191,.12);outline:none}
 .location-suggestion small{display:block;color:var(--muted);font-size:.75rem;margin-top:3px}
 .location-search-status{padding:11px 14px;color:var(--muted);font-size:.82rem}
-.geo-note{margin-top:10px;padding:9px 12px;border-radius:10px;font-size:.85rem;line-height:1.4}
+.geo-note{margin-top:10px;padding:10px 13px;border-radius:10px;font-size:.86rem;line-height:1.45}
 .geo-note.ok{background:rgba(52,211,153,.13);color:var(--success);border:1px solid rgba(52,211,153,.32)}
 .geo-note.none{background:rgba(255,255,255,.06);color:var(--muted);border:1px solid var(--line2)}
-.geo-note.err{background:rgba(248,113,113,.13);color:var(--danger);border:1px solid rgba(248,113,113,.3)}
+.geo-note.err{background:rgba(248,113,113,.15);color:var(--danger);border:1px solid rgba(248,113,113,.38);font-weight:500}
 .severity{display:flex;gap:10px;flex-wrap:wrap}
 .sev{position:relative;margin:0;flex:1;min-width:96px;cursor:pointer;font-family:var(--body);text-transform:none;letter-spacing:0;font-size:.95rem;color:var(--ink)}
 .sev input{position:absolute;opacity:0;inset:0;cursor:pointer}
@@ -161,9 +157,47 @@ button[type=submit]:disabled{opacity:.6;cursor:not-allowed;transform:none}
 #message{margin-top:18px;padding:12px;border-radius:10px;font-size:.9rem;text-align:center}
 #message.success{background:rgba(52,211,153,.13);color:var(--success);border:1px solid rgba(52,211,153,.3)}
 #message.error{background:rgba(248,113,113,.13);color:var(--danger);border:1px solid rgba(248,113,113,.3)}
+
+/* ---- Duplicate Detection Alert ---- */
+.dup-box{
+  margin-top:20px;padding:16px 18px;border-radius:12px;
+  background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.42);
+}
+.dup-head{
+  font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+  color:#fbbf24;font-weight:700;margin-bottom:6px;
+}
+.dup-sub{font-size:.88rem;color:var(--ink);margin-bottom:12px;line-height:1.45}
+.dup-card{
+  display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:10px;
+  background:rgba(6,14,26,.55);border:1px solid var(--line);margin-bottom:14px;
+}
+.dup-card img{width:88px;height:88px;object-fit:cover;border-radius:8px;flex-shrink:0}
+.dup-info{font-size:.85rem;line-height:1.45;color:var(--muted)}
+.dup-info b{display:block;color:#fff;font-size:.94rem;margin-bottom:3px}
+.dup-actions{display:flex;gap:10px;flex-wrap:wrap}
+.dup-upvote-btn{
+  flex:1;min-width:180px;padding:11px 14px;border-radius:10px;border:0;
+  background:var(--teal);color:#04211d;font-weight:700;font-size:.9rem;cursor:pointer;
+  transition:background .2s,transform .2s;
+}
+.dup-upvote-btn:hover{background:#5eead4;transform:translateY(-1px)}
+.dup-upvote-btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
+.dup-force-btn{
+  flex:1;min-width:180px;padding:11px 14px;border-radius:10px;
+  border:1px solid var(--line2);background:rgba(255,255,255,.06);color:var(--ink);
+  font-weight:600;font-size:.88rem;cursor:pointer;transition:background .2s;
+}
+.dup-force-btn:hover{background:rgba(255,255,255,.13)}
+.dup-force-btn:disabled{opacity:.6;cursor:not-allowed}
+
 footer{text-align:center;padding:24px;color:var(--dim);font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
 
-@media(max-width:600px){.brand-logo{height:78px;max-width:min(390px,72vw)}}
+@media(max-width:600px){
+  .brand-logo{height:78px;max-width:min(390px,72vw)}
+  .dup-card{flex-direction:column}
+  .dup-card img{width:100%;height:140px}
+}
 </style>
 <script>
 (function(){
@@ -206,7 +240,7 @@ footer{text-align:center;padding:24px;color:var(--dim);font-family:var(--mono);f
   <div data-reveal>
     <div class="eyebrow">New report</div>
     <h2>Report an Issue</h2>
-    <p class="subtitle">Choose an issue type, add a photo, and tell us where it is located.</p>
+    <p class="subtitle">Choose an issue type, add a geotagged photo, and confirm where it is located.</p>
   </div>
 
   <div class="report-card panel hud" data-reveal style="--d:.08s">
@@ -226,8 +260,8 @@ footer{text-align:center;padding:24px;color:var(--dim);font-family:var(--mono);f
       <label class="fl">Photo</label>
       <button type="button" class="gps-btn" id="openCameraBtn">&#128247; Take a photo with GPS</button>
       <div id="cameraHost"></div>
-      <div class="map-hint" style="margin:12px 0 8px;">or upload an existing photo. If it has a GPS tag, the pin is placed for you.</div>
-      <input type="file" id="photo" accept="image/*" aria-label="Upload a photo">
+      <div class="map-hint" style="margin:12px 0 8px;">or upload an existing geotagged photo. Images without GPS location data cannot be uploaded.</div>
+      <input type="file" id="photo" accept="image/*" aria-label="Upload a geotagged photo">
       <div id="preview" hidden></div>
       <div id="geoNote" class="geo-note" hidden aria-live="polite"></div>
 
@@ -255,6 +289,7 @@ footer{text-align:center;padding:24px;color:var(--dim);font-family:var(--mono);f
       </div>
 
       <button type="submit">Submit Report</button>
+      <div id="dupBox" class="dup-box" hidden aria-live="polite"></div>
       <div id="message" hidden aria-live="polite"></div>
     </form>
   </div>
@@ -276,14 +311,15 @@ footer{text-align:center;padding:24px;color:var(--dim);font-family:var(--mono);f
     const count = document.getElementById("count");
     const form = document.getElementById("reportForm");
     const message = document.getElementById("message");
+    const dupBox = document.getElementById("dupBox");
     const buttons = document.querySelectorAll(".category");
     const mapHint = document.getElementById("mapHint");
+    const geoNote = document.getElementById("geoNote");
 
     let category = "Road & Potholes";
     let photoData = "";
     let pin = null;
-    let pinSource = null; // where the pin came from: "camera", "photo", "gps" or "map"
-    const geoNote = document.getElementById("geoNote");
+    let pinSource = null; // "camera" | "photo" | "gps" | "map"
 
     function showGeoNote(text, type) {
       geoNote.textContent = text;
@@ -297,6 +333,11 @@ footer{text-align:center;padding:24px;color:var(--dim);font-family:var(--mono);f
       message.hidden = text === "";
     }
 
+    function clearDuplicateBox() {
+      dupBox.replaceChildren();
+      dupBox.hidden = true;
+    }
+
     function selectCategory(catName) {
       buttons.forEach(function (item) {
         if (item.dataset.category === catName) {
@@ -306,6 +347,7 @@ footer{text-align:center;padding:24px;color:var(--dim);font-family:var(--mono);f
           item.classList.remove("selected");
         }
       });
+      clearDuplicateBox();
     }
 
     buttons.forEach(function (button) {
@@ -399,7 +441,8 @@ footer{text-align:center;padding:24px;color:var(--dim);font-family:var(--mono);f
         preview.replaceChildren();
         preview.hidden = true;
         showGeoNote("", "");
-        if (pinSource === "photo" || pinSource === "camera") clearPin();   // that pin came from this photo, so it goes too
+        clearDuplicateBox();
+        if (pinSource === "photo" || pinSource === "camera") clearPin();
       });
 
       actions.append(aiButton, removeButton);
@@ -413,10 +456,11 @@ footer{text-align:center;padding:24px;color:var(--dim);font-family:var(--mono);f
       requireGps: false,
       onError: function (msg) { showGeoNote(msg, "err"); },
       onCapture: function (r) {
-        photoData = r.dataUrl;                       // already stamped with the location and geotagged inside the file
+        photoData = r.dataUrl;
         photoInput.value = "";
         showPhotoPreview();
         showMessage("", "");
+        clearDuplicateBox();
         if (r.hasGps) {
           setPin(r.lat, r.lng, "camera");
           showGeoNote("Photo taken in the app with GPS (accuracy about " + r.accuracy + " m). The pin was placed where the photo was taken, and the location is also saved inside the photo.", "ok");
@@ -433,7 +477,7 @@ footer{text-align:center;padding:24px;color:var(--dim);font-family:var(--mono);f
       });
     });
 
-    // ---------- Upload an existing photo ----------
+    // ---------- Upload an existing photo (geotag required) ----------
     photoInput.addEventListener("change", async function () {
       const file = photoInput.files[0];
       if (!file) return;
@@ -444,13 +488,34 @@ footer{text-align:center;padding:24px;color:var(--dim);font-family:var(--mono);f
         return;
       }
 
-      // 1) read the geotag from the ORIGINAL file BEFORE it gets shrunk (shrinking erases it)
-      const photoGps = await GeoCam.readPhotoGps(file);
+      // 1) Read the geotag from the ORIGINAL file BEFORE shrinking
+      let photoGps = null;
+      try {
+        photoGps = await GeoCam.readPhotoGps(file);
+      } catch (e) {
+        photoGps = null;
+      }
+
+      // Block upload if the image has no GPS metadata
+      if (!photoGps) {
+        photoInput.value = "";
+        photoData = "";
+        preview.replaceChildren();
+        preview.hidden = true;
+        clearDuplicateBox();
+        if (pinSource === "photo" || pinSource === "camera") clearPin();
+        showMessage("", "");
+        showGeoNote(
+          "Upload blocked: this image does not have a GPS geotag (WhatsApp, screenshots, and some galleries strip location data). Please upload an original geotagged photo or use 'Take a photo with GPS'.",
+          "err"
+        );
+        return;
+      }
 
       try {
         photoData = await readAndShrink(file);
-        // keep the location inside the shrunk copy too, so the saved photo stays geotagged
-        if (photoGps) photoData = GeoCam.attachGps(photoData, photoGps.lat, photoGps.lng);
+        // Keep the location inside the shrunk copy too, so the saved photo stays geotagged
+        photoData = GeoCam.attachGps(photoData, photoGps.lat, photoGps.lng);
       } catch (e) {
         showMessage("Could not read that photo. Try another one.", "error");
         photoInput.value = "";
@@ -459,15 +524,9 @@ footer{text-align:center;padding:24px;color:var(--dim);font-family:var(--mono);f
 
       showPhotoPreview();
       showMessage("", "");
-
-      // 2) use the photo's location for the map pin, if it has one
-      if (photoGps) {
-        setPin(photoGps.lat, photoGps.lng, "photo");
-        showGeoNote("Location found in the photo. The pin was placed automatically. Check it and drag it if needed.", "ok");
-      } else {
-        if (pinSource === "photo" || pinSource === "camera") clearPin();   // an earlier photo's location must not stay behind
-        showGeoNote("This photo has no GPS location (phones often remove it, and WhatsApp strips it). Take a photo with the app camera, use your current location, or tap the map.", "none");
-      }
+      clearDuplicateBox();
+      setPin(photoGps.lat, photoGps.lng, "photo");
+      showGeoNote("Location found in the photo. The pin was placed automatically. Check it and drag it if needed.", "ok");
     });
 
     description.addEventListener("input", function () {
@@ -508,11 +567,6 @@ footer{text-align:center;padding:24px;color:var(--dim);font-family:var(--mono);f
       { name: "Dairy Circle", detail: "Bannerghatta Road, Dairy Circle, Bengaluru, Karnataka 560029", lat: 12.9395, lng: 77.6012 }
     ];
 
-    function setLocationFieldValue(val) {
-      locationInput.value = val;
-      locationInput.dispatchEvent(new Event("input", { bubbles: true }));
-    }
-
     function getLocalMatches(query) {
       const q = query.toLowerCase();
       return LOCAL_BENGALURU_PLACES
@@ -533,11 +587,11 @@ footer{text-align:center;padding:24px;color:var(--dim);font-family:var(--mono);f
       activeSuggestions = [];
     }
 
-    function showSuggestionStatus(message) {
+    function showSuggestionStatus(msg) {
       suggestionBox.replaceChildren();
       const status = document.createElement("div");
       status.className = "location-search-status";
-      status.textContent = message;
+      status.textContent = msg;
       suggestionBox.appendChild(status);
       suggestionBox.hidden = false;
       locationInput.setAttribute("aria-expanded", "true");
@@ -784,7 +838,6 @@ footer{text-align:center;padding:24px;color:var(--dim);font-family:var(--mono);f
       clearTimeout(reverseGeocodeTimer);
       if (reverseGeocodeController) reverseGeocodeController.abort();
 
-      // Set immediate coordinate fallback so the address box visibly updates right away
       applyResolvedAddress(coordFallback);
 
       reverseGeocodeTimer = setTimeout(function () {
@@ -817,11 +870,11 @@ footer{text-align:center;padding:24px;color:var(--dim);font-family:var(--mono);f
       map: "Pin placed. Drag it if you need to adjust the spot.",
     };
 
-    // source = "camera" | "photo" | "gps" | "map"
     function setPin(lat, lng, source, options) {
       const opts = options || {};
       pin = { lat: lat, lng: lng };
       pinSource = source || "map";
+      clearDuplicateBox();
 
       if (pinMarker) {
         pinMarker.setLatLng([lat, lng]);
@@ -832,6 +885,7 @@ footer{text-align:center;padding:24px;color:var(--dim);font-family:var(--mono);f
           pin = { lat: p.lat, lng: p.lng };
           pinSource = "map";
           mapHint.textContent = PIN_HINT.map;
+          clearDuplicateBox();
           fillAddress(p.lat, p.lng, true);
         });
       }
@@ -856,8 +910,6 @@ footer{text-align:center;padding:24px;color:var(--dim);font-family:var(--mono);f
       setPin(e.latlng.lat, e.latlng.lng, "map", { overwriteAddress: true });
     });
 
-    // auto = true on initial load: never overwrite a pin or address that already exists.
-    // auto = false when clicking "Use current location": always update pin AND address.
     function useMyLocation(auto) {
       if (!navigator.geolocation) {
         if (!pin) mapHint.textContent = "Your browser has no GPS. Tap the map to drop a pin instead.";
@@ -879,16 +931,101 @@ footer{text-align:center;padding:24px;color:var(--dim);font-family:var(--mono);f
     document.getElementById("useGpsBtn").addEventListener("click", function () { useMyLocation(false); });
     useMyLocation(true);
 
-        form.addEventListener("submit", async function (event) {
-      event.preventDefault();
+    // ---------- Duplicate Prompt UI ----------
+    function renderDuplicatePrompt(dup, serverMsg) {
+      dupBox.replaceChildren();
 
-      if (!photoData) { showMessage("Please take or upload a photo.", "error"); return; }
+      const head = document.createElement("div");
+      head.className = "dup-head";
+      head.textContent = "Similar Open Report Found Nearby";
+
+      const sub = document.createElement("p");
+      sub.className = "dup-sub";
+      const distText = typeof dup.distanceMeters === "number"
+        ? " (" + Math.round(dup.distanceMeters) + " m away)"
+        : "";
+      sub.textContent = serverMsg || ("An open " + (dup.category || category) + " issue is already reported nearby" + distText + ". Upvote it to boost priority, or submit yours as a separate report.");
+
+      const card = document.createElement("div");
+      card.className = "dup-card";
+
+      if (dup.photo) {
+        const img = document.createElement("img");
+        img.src = dup.photo;
+        img.alt = "Existing issue photo";
+        card.appendChild(img);
+      }
+
+      const info = document.createElement("div");
+      info.className = "dup-info";
+      const title = document.createElement("b");
+      title.textContent = dup.title || dup.category || "Existing Report";
+      const meta1 = document.createElement("div");
+      meta1.textContent = (dup.status || "Reported") + " · " + (dup.upvotes || 0) + " upvote" + ((dup.upvotes || 0) === 1 ? "" : "s");
+      const meta2 = document.createElement("div");
+      meta2.textContent = (dup.location && dup.location.address) || dup.address || "";
+      info.append(title, meta1, meta2);
+      card.appendChild(info);
+
+      const actions = document.createElement("div");
+      actions.className = "dup-actions";
+
+      const upvoteBtn = document.createElement("button");
+      upvoteBtn.type = "button";
+      upvoteBtn.className = "dup-upvote-btn";
+      upvoteBtn.textContent = "▲ Upvote Existing Issue";
+      upvoteBtn.addEventListener("click", async function () {
+        upvoteBtn.disabled = true;
+        forceBtn.disabled = true;
+        upvoteBtn.textContent = "Upvoting...";
+        try {
+          const res = await fetch("/api/reports/" + encodeURIComponent(dup.id) + "/upvote", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: "Bearer " + token,
+            },
+            body: JSON.stringify({ action: "upvote" }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.message || "Could not upvote existing report");
+          clearDuplicateBox();
+          showMessage("Upvoted the existing report! (" + data.upvotes + " total upvotes)", "success");
+          setTimeout(function () { window.location.href = "/citizen_report.html"; }, 1200);
+        } catch (err) {
+          showMessage(err.message, "error");
+          upvoteBtn.disabled = false;
+          forceBtn.disabled = false;
+          upvoteBtn.textContent = "▲ Upvote Existing Issue";
+        }
+      });
+
+      const forceBtn = document.createElement("button");
+      forceBtn.type = "button";
+      forceBtn.className = "dup-force-btn";
+      forceBtn.textContent = "Submit New Report Anyway";
+      forceBtn.addEventListener("click", function () {
+        clearDuplicateBox();
+        submitReport(true);
+      });
+
+      actions.append(upvoteBtn, forceBtn);
+      dupBox.append(head, sub, card, actions);
+      dupBox.hidden = false;
+      dupBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    // ---------- Submit Report ----------
+    async function submitReport(forceSubmit) {
+      if (!photoData) { showMessage("Please take or upload a geotagged photo.", "error"); return; }
       if (description.value.trim() === "") { showMessage("Please describe the issue.", "error"); return; }
       if (locationInput.value.trim() === "") { showMessage("Please enter the location.", "error"); return; }
       if (!pin) { showMessage("Please drop a pin on the map so the issue shows up on the Community Map.", "error"); return; }
 
       const submitBtn = form.querySelector('button[type="submit"]');
       submitBtn.disabled = true;
+      showMessage("", "");
+      clearDuplicateBox();
 
       try {
         const response = await fetch("/api/reports", {
@@ -900,6 +1037,8 @@ footer{text-align:center;padding:24px;color:var(--dim);font-family:var(--mono);f
             location: { address: locationInput.value.trim(), lat: pin.lat, lng: pin.lng, source: pinSource },
             severity: document.querySelector('input[name="severity"]:checked').value,
             photo: photoData,
+            force: Boolean(forceSubmit),
+            ignoreDuplicate: Boolean(forceSubmit),
           }),
         });
 
@@ -911,6 +1050,18 @@ footer{text-align:center;padding:24px;color:var(--dim);font-family:var(--mono);f
         }
 
         const result = await response.json();
+
+        if (response.status === 409) {
+          const dup = result.duplicate || result.existingReport ||
+            (Array.isArray(result.duplicates) && result.duplicates[0]) ||
+            (Array.isArray(result.matches) && result.matches[0]);
+          if (dup) {
+            renderDuplicatePrompt(dup, result.message);
+            submitBtn.disabled = false;
+            return;
+          }
+        }
+
         if (!response.ok) throw new Error(result.message || "Could not save report");
 
         showMessage("Report saved successfully!", "success");
@@ -919,6 +1070,11 @@ footer{text-align:center;padding:24px;color:var(--dim);font-family:var(--mono);f
         showMessage(error.message, "error");
         submitBtn.disabled = false;
       }
+    }
+
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      submitReport(false);
     });
   </script>
 </body>
