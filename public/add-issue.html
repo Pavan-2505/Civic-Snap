@@ -496,24 +496,114 @@ footer{text-align:center;padding:24px;color:var(--dim);font-family:var(--mono);f
       preview.hidden = false;
     }
 
+ let isVerifyingPhoto = false;
+    let verifyRequestId = 0;
+
+    function rejectUploadedPhoto(reasonText) {
+      photoData = "";
+      photoInput.value = "";
+      preview.replaceChildren();
+      preview.hidden = true;
+      clearDuplicateBox();
+      if (pinSource === "photo" || pinSource === "camera") clearPin();
+      showMessage("", "");
+      showGeoNote(reasonText, "err");
+    }
+
+    async function verifyAndAcceptPhoto(candidateDataUrl, options) {
+      const reqId = ++verifyRequestId;
+      const submitBtn = form.querySelector('button[type="submit"]');
+      isVerifyingPhoto = true;
+      submitBtn.disabled = true;
+      showMessage("", "");
+      clearDuplicateBox();
+      showGeoNote("Checking if this photo shows a valid civic issue...", "none");
+
+      try {
+        const res = await fetch("/api/reports/validate-photo", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "Bearer " + token,
+          },
+          body: JSON.stringify({ photo: candidateDataUrl }),
+        });
+
+        if (reqId !== verifyRequestId) return;
+
+        if (res.status === 401) {
+          localStorage.removeItem("user");
+          localStorage.removeItem("userToken");
+          window.location.href = "/citizen.html";
+          return;
+        }
+
+        const data = await res.json();
+        if (!res.ok) {
+          rejectUploadedPhoto(data.message || "Could not verify this photo right now. Please try again.");
+          return;
+        }
+
+        if (!data.isValid) {
+          rejectUploadedPhoto(
+            "Photo rejected: " +
+              (data.reason || "This does not look like a valid civic issue.") +
+              " Please capture or upload a clear photo of a road, waste, drainage, lighting, water, or public infrastructure issue."
+          );
+          return;
+        }
+
+        // Photo passed validation
+        photoData = candidateDataUrl;
+        if (data.detectedCategory) selectCategory(data.detectedCategory);
+        showPhotoPreview();
+
+        if (options.source === "camera") {
+          if (options.hasGps) {
+            setPin(options.lat, options.lng, "camera");
+            showGeoNote(
+              "Verified (" + data.detectedCategory + ") · Photo taken with GPS (accuracy about " + options.accuracy + " m).",
+              "ok"
+            );
+          } else {
+            if (pinSource === "photo" || pinSource === "camera") clearPin();
+            showGeoNote(
+              "Verified (" + data.detectedCategory + ") · Photo taken without GPS. Tap the map or use your current location to drop a pin.",
+              "ok"
+            );
+          }
+        } else {
+          setPin(options.lat, options.lng, "photo");
+          showGeoNote(
+            "Verified (" + data.detectedCategory + ") · Location found in the photo and pin placed automatically.",
+            "ok"
+          );
+        }
+      } catch (err) {
+        if (reqId !== verifyRequestId) return;
+        rejectUploadedPhoto("Could not verify this photo right now. Check your connection and try again.");
+      } finally {
+        if (reqId === verifyRequestId) {
+          isVerifyingPhoto = false;
+          submitBtn.disabled = false;
+        }
+      }
+    }
+
     // ---------- In-app camera: live photo + GPS fix at the same moment (see geocam.js) ----------
     const cam = GeoCam.create({
       host: document.getElementById("cameraHost"),
       requireGps: false,
       onError: function (msg) { showGeoNote(msg, "err"); },
       onCapture: function (r) {
-        photoData = r.dataUrl;
         photoInput.value = "";
-        showPhotoPreview();
-        showMessage("", "");
-        clearDuplicateBox();
-        if (r.hasGps) {
-          setPin(r.lat, r.lng, "camera");
-          showGeoNote("Photo taken in the app with GPS (accuracy about " + r.accuracy + " m). The pin was placed where the photo was taken, and the location is also saved inside the photo.", "ok");
-        } else {
-          if (pinSource === "photo" || pinSource === "camera") clearPin();
-          showGeoNote("Photo taken without GPS. Use your current location or tap the map to mark the spot.", "none");
-        }
+        verifyAndAcceptPhoto(r.dataUrl, {
+          source: "camera",
+          hasGps: r.hasGps,
+          lat: r.lat,
+          lng: r.lng,
+          accuracy: r.accuracy,
+        });
       }
     });
     document.getElementById("openCameraBtn").addEventListener("click", function () {
@@ -523,7 +613,7 @@ footer{text-align:center;padding:24px;color:var(--dim);font-family:var(--mono);f
       });
     });
 
-    // ---------- Upload an existing photo (geotag required) ----------
+    // ---------- Upload an existing photo (geotag + valid civic issue required) ----------
     photoInput.addEventListener("change", async function () {
       const file = photoInput.files[0];
       if (!file) return;
@@ -544,35 +634,28 @@ footer{text-align:center;padding:24px;color:var(--dim);font-family:var(--mono);f
 
       // Block upload if the image has no GPS metadata
       if (!photoGps) {
-        photoInput.value = "";
-        photoData = "";
-        preview.replaceChildren();
-        preview.hidden = true;
-        clearDuplicateBox();
-        if (pinSource === "photo" || pinSource === "camera") clearPin();
-        showMessage("", "");
-        showGeoNote(
-          "Upload blocked: this image does not have a GPS geotag (WhatsApp, screenshots, and some galleries strip location data). Please upload an original geotagged photo or use 'Take a photo with GPS'.",
-          "err"
+        rejectUploadedPhoto(
+          "Upload blocked: this image does not have a GPS geotag (WhatsApp, screenshots, and some galleries strip location data). Please upload an original geotagged photo or use 'Take a photo with GPS'."
         );
         return;
       }
 
+      let shrunkDataUrl = "";
       try {
-        photoData = await readAndShrink(file);
-        // Keep the location inside the shrunk copy too, so the saved photo stays geotagged
-        photoData = GeoCam.attachGps(photoData, photoGps.lat, photoGps.lng);
+        shrunkDataUrl = await readAndShrink(file);
+        shrunkDataUrl = GeoCam.attachGps(shrunkDataUrl, photoGps.lat, photoGps.lng);
       } catch (e) {
         showMessage("Could not read that photo. Try another one.", "error");
         photoInput.value = "";
         return;
       }
 
-      showPhotoPreview();
-      showMessage("", "");
-      clearDuplicateBox();
-      setPin(photoGps.lat, photoGps.lng, "photo");
-      showGeoNote("Location found in the photo. The pin was placed automatically. Check it and drag it if needed.", "ok");
+      // 2) Verify the image actually shows a valid civic issue before accepting it
+      verifyAndAcceptPhoto(shrunkDataUrl, {
+        source: "photo",
+        lat: photoGps.lat,
+        lng: photoGps.lng,
+      });
     });
 
     description.addEventListener("input", function () {
@@ -985,12 +1068,15 @@ footer{text-align:center;padding:24px;color:var(--dim);font-family:var(--mono);f
       head.className = "dup-head";
       head.textContent = "Similar Open Report Found Nearby";
 
+      const dist = typeof dup.distanceMeters === "number"
+        ? dup.distanceMeters
+        : (typeof dup.distance === "number" ? dup.distance : null);
+
       const sub = document.createElement("p");
       sub.className = "dup-sub";
-      const distText = typeof dup.distanceMeters === "number"
-        ? " (" + Math.round(dup.distanceMeters) + " m away)"
-        : "";
-      sub.textContent = serverMsg || ("An open " + (dup.category || category) + " issue is already reported nearby" + distText + ". Upvote it to boost priority, or submit yours as a separate report.");
+      const distText = dist !== null ? " (" + Math.round(dist) + " m away)" : "";
+      sub.textContent = (serverMsg || ("An open " + (dup.category || category) + " issue is already reported nearby" + distText + ".")) +
+        " Upvote it to boost priority, or submit yours as a separate report.";
 
       const card = document.createElement("div");
       card.className = "dup-card";
@@ -1007,7 +1093,9 @@ footer{text-align:center;padding:24px;color:var(--dim);font-family:var(--mono);f
       const title = document.createElement("b");
       title.textContent = dup.title || dup.category || "Existing Report";
       const meta1 = document.createElement("div");
-      meta1.textContent = (dup.status || "Reported") + " · " + (dup.upvotes || 0) + " upvote" + ((dup.upvotes || 0) === 1 ? "" : "s");
+      meta1.textContent = (dup.status || "Reported") +
+        (dist !== null ? " · " + Math.round(dist) + " m away" : "") +
+        " · " + (dup.upvotes || 0) + " upvote" + ((dup.upvotes || 0) === 1 ? "" : "s");
       const meta2 = document.createElement("div");
       meta2.textContent = (dup.location && dup.location.address) || dup.address || "";
       info.append(title, meta1, meta2);
@@ -1019,8 +1107,12 @@ footer{text-align:center;padding:24px;color:var(--dim);font-family:var(--mono);f
       const upvoteBtn = document.createElement("button");
       upvoteBtn.type = "button";
       upvoteBtn.className = "dup-upvote-btn";
-      upvoteBtn.textContent = "▲ Upvote Existing Issue";
+      upvoteBtn.textContent = dup.hasUpvoted ? "✓ Already Upvoted · View Map" : "▲ Upvote Existing Issue";
       upvoteBtn.addEventListener("click", async function () {
+        if (dup.hasUpvoted) {
+          window.location.href = "/citizen_report.html";
+          return;
+        }
         upvoteBtn.disabled = true;
         forceBtn.disabled = true;
         upvoteBtn.textContent = "Upvoting...";
@@ -1063,6 +1155,7 @@ footer{text-align:center;padding:24px;color:var(--dim);font-family:var(--mono);f
 
     // ---------- Submit Report ----------
     async function submitReport(forceSubmit) {
+      if (isVerifyingPhoto) { showMessage("Please wait while we verify your photo.", "error"); return; }
       if (!photoData) { showMessage("Please take or upload a geotagged photo.", "error"); return; }
       if (description.value.trim() === "") { showMessage("Please describe the issue.", "error"); return; }
       if (locationInput.value.trim() === "") { showMessage("Please enter the location.", "error"); return; }
@@ -1070,6 +1163,7 @@ footer{text-align:center;padding:24px;color:var(--dim);font-family:var(--mono);f
 
       const submitBtn = form.querySelector('button[type="submit"]');
       submitBtn.disabled = true;
+      submitBtn.textContent = forceSubmit ? "Submitting Report..." : "Checking & Submitting...";
       showMessage("", "");
       clearDuplicateBox();
 
@@ -1102,8 +1196,9 @@ footer{text-align:center;padding:24px;color:var(--dim);font-family:var(--mono);f
             (Array.isArray(result.duplicates) && result.duplicates[0]) ||
             (Array.isArray(result.matches) && result.matches[0]);
           if (dup) {
-            renderDuplicatePrompt(dup, result.message);
+            renderDuplicatePrompt(dup, result.reason || result.message);
             submitBtn.disabled = false;
+            submitBtn.textContent = "Submit Report";
             return;
           }
         }
@@ -1115,6 +1210,7 @@ footer{text-align:center;padding:24px;color:var(--dim);font-family:var(--mono);f
       } catch (error) {
         showMessage(error.message, "error");
         submitBtn.disabled = false;
+        submitBtn.textContent = "Submit Report";
       }
     }
 
